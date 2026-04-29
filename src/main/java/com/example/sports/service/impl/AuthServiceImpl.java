@@ -67,13 +67,18 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // 返回认证响应
-        return new JwtAuthenticationResponse(
+        JwtAuthenticationResponse response = new JwtAuthenticationResponse(
                 token,
                 user.getUsername(),
                 user.getId(),
                 user.getRole().getRoleCode(),
                 user.getRole().getRoleName()
         );
+        response.setRealName(user.getRealName());
+        response.setStudentId(user.getStudentId());
+        response.setEmail(user.getEmail());
+        response.setPhone(user.getPhone());
+        return response;
     }
 
     @Override

@@ -227,9 +227,9 @@ const StudentEnrollment = () => {
                     <Chip label={getStatusLabel(enrollment.auditStatus)} color={getStatusColor(enrollment.auditStatus)} size="small" />
                   </TableCell>
                   <TableCell>
-                    {enrollment.auditStatus === 0 && (
-                      <Button size="small" color="error" onClick={() => handleCancel(enrollment.id)}>取消</Button>
-                    )}
+                    <Button size="small" color="error" onClick={() => handleCancel(enrollment.id)}>
+                      {enrollment.auditStatus === 0 ? '取消报名' : enrollment.auditStatus === 1 ? '取消报名' : '删除'}
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

@@ -40,14 +40,22 @@ api.interceptors.request.use(
 // 响应拦截器 - 处理错误
 api.interceptors.response.use(
   (response) => {
-    return response.data;
+    const responseData = response.data;
+    if (responseData && responseData.code !== undefined && responseData.code !== 200) {
+      const error = new Error(responseData.message || '操作失败');
+      error.response = response;
+      return Promise.reject(error);
+    }
+    return responseData;
   },
   (error) => {
-    // 处理 401 错误（未授权）
-    if (error.response && error.response.status === 401) {
+    if (error.response && error.response.status === 401 && !error.config.url.includes('/auth/login')) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
+    }
+    if (error.response?.data?.message) {
+      error.message = error.response.data.message;
     }
     return Promise.reject(error);
   }

@@ -48,6 +48,7 @@ const SportItemManagement = () => {
     sportsMeetId: '',
     itemType: 1,
     genderLimit: 0,
+    teamSize: 0,
     maxParticipants: 0,
     ruleDescription: '',
     hasPreliminary: 1,
@@ -112,6 +113,7 @@ const SportItemManagement = () => {
         sportsMeetId: item.sportsMeet?.id || '',
         itemType: item.itemType || 1,
         genderLimit: item.genderLimit || 0,
+        teamSize: item.teamSize || 0,
         maxParticipants: item.maxParticipants || 0,
         ruleDescription: item.ruleDescription || '',
         hasPreliminary: item.hasPreliminary ?? 1,
@@ -128,6 +130,7 @@ const SportItemManagement = () => {
         sportsMeetId: '',
         itemType: 1,
         genderLimit: 0,
+        teamSize: 0,
         maxParticipants: 0,
         ruleDescription: '',
         hasPreliminary: 1,
@@ -339,6 +342,18 @@ const SportItemManagement = () => {
                   <MenuItem value={2}>团体项目</MenuItem>
                 </Select>
               </FormControl>
+              {formData.itemType === 2 && (
+                <TextField
+                  label="团体项目每队人数"
+                  type="number"
+                  value={formData.teamSize}
+                  onChange={(e) => setFormData({ ...formData, teamSize: parseInt(e.target.value) })}
+                  fullWidth
+                  required
+                  inputProps={{ min: 2 }}
+                  helperText="团体项目必须设置每队人数"
+                />
+              )}
               <FormControl fullWidth>
                 <InputLabel>性别限制</InputLabel>
                 <Select

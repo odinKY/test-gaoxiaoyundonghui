@@ -2,8 +2,10 @@ package com.example.sports.service.impl;
 
 import com.example.sports.entity.Enrollment;
 import com.example.sports.entity.SportItem;
+import com.example.sports.entity.Team;
 import com.example.sports.repository.EnrollmentRepository;
 import com.example.sports.repository.SportItemRepository;
+import com.example.sports.repository.TeamRepository;
 import com.example.sports.service.SportItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,9 @@ public class SportItemServiceImpl implements SportItemService {
 
     @Autowired
     private EnrollmentRepository enrollmentRepository;
+
+    @Autowired
+    private TeamRepository teamRepository;
 
     @Override
     public List<SportItem> getAllItems() {
@@ -59,6 +64,7 @@ public class SportItemServiceImpl implements SportItemService {
         existing.setItemCode(item.getItemCode());
         existing.setItemType(item.getItemType());
         existing.setGenderLimit(item.getGenderLimit());
+        existing.setTeamSize(item.getTeamSize());
         existing.setMaxParticipants(item.getMaxParticipants());
         existing.setHasPreliminary(item.getHasPreliminary());
         existing.setHasFinal(item.getHasFinal());
@@ -81,6 +87,12 @@ public class SportItemServiceImpl implements SportItemService {
         List<Enrollment> enrollments = enrollmentRepository.findBySportItemId(id);
         if (!enrollments.isEmpty()) {
             throw new RuntimeException("请先删除全部相关报名信息");
+        }
+
+        // 删除相关的队伍记录
+        List<Team> teams = teamRepository.findBySportItemId(id);
+        if (!teams.isEmpty()) {
+            teamRepository.deleteAll(teams);
         }
 
         // 再删除项目

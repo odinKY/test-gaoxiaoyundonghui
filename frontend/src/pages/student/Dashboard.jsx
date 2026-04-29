@@ -19,8 +19,9 @@ const StudentDashboard = () => {
 
   useEffect(() => {
     const loadStats = async () => {
+      if (!user?.userId) return;
       try {
-        const response = await api.get('/enrollments/my');
+        const response = await api.get(`/enrollments/my?studentId=${user.userId}`);
         const enrollments = extractApiArray(response);
         const approved = enrollments.filter(e => e.status === 1);
         const completed = approved.filter(e => e.hasScore === true).length;

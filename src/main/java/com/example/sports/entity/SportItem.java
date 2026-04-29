@@ -32,6 +32,9 @@ public class SportItem {
     @Column(name = "gender_limit")
     private Integer genderLimit = 0; // 0:不限 1:男 2:女
 
+    @Column(name = "team_size")
+    private Integer teamSize; // 团体项目每队人数，由管理员设置
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sports_meet_id", nullable = false)
     private SportsMeet sportsMeet;

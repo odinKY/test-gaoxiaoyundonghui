@@ -176,15 +176,21 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public void cancelEnrollment(Integer id) {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("报名记录不存在"));
-        
+
         // 检查是否有相关的成绩记录
         List<Score> scores = scoreRepository.findByEnrollmentId(id);
         if (!scores.isEmpty()) {
             throw new RuntimeException("请先删除相关的成绩记录");
         }
-        
-        enrollment.setStatus(0);
-        enrollmentRepository.save(enrollment);
+
+        // 已拒绝的报名可以硬删除
+        if (enrollment.getAuditStatus() == 2) {
+            enrollmentRepository.delete(enrollment);
+        } else {
+            // 其他状态的报名只是取消（软删除）
+            enrollment.setStatus(0);
+            enrollmentRepository.save(enrollment);
+        }
     }
 
     /**
