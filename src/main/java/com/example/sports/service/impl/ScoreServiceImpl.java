@@ -133,13 +133,24 @@ public class ScoreServiceImpl implements ScoreService {
             throw new RuntimeException("该报名在该阶段已有成绩，不能重复录入");
         }
 
-        if (stage == 2 && !scoreRepository.existsByEnrollmentIdAndStage(enrollment.getId(), 1)) {
-            throw new RuntimeException("必须先录入预赛成绩，才能录入决赛成绩");
-        }
-
         SportItem item = enrollment.getSportItem();
         if (item == null) {
             throw new RuntimeException("项目不存在");
+        }
+
+        if (item.getHasPreliminary() != null && item.getHasPreliminary() == 0 && stage == 1) {
+            throw new RuntimeException("该项目没有预赛，不能录入预赛成绩");
+        }
+
+        if (item.getHasFinal() != null && item.getHasFinal() == 0 && stage == 2) {
+            throw new RuntimeException("该项目没有决赛，不能录入决赛成绩");
+        }
+
+        if (stage == 2) {
+            boolean hasPreliminary = item.getHasPreliminary() == null || item.getHasPreliminary() == 1;
+            if (hasPreliminary && !scoreRepository.existsByEnrollmentIdAndStage(enrollment.getId(), 1)) {
+                throw new RuntimeException("必须先录入预赛成绩，才能录入决赛成绩");
+            }
         }
 
         Score score = new Score();
@@ -150,7 +161,7 @@ public class ScoreServiceImpl implements ScoreService {
         score.setStage(stage);
         score.setGroupNum(scoreDTO.getGroupNum());
         score.setRemark(scoreDTO.getRemark());
-        score.setVerifyStatus(0);
+        score.setVerifyStatus(1);
 
         if (scoreDTO.getRefereeId() != null) {
             User referee = userRepository.findById(scoreDTO.getRefereeId()).orElse(null);

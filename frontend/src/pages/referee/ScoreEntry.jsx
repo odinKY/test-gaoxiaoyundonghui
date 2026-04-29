@@ -79,6 +79,13 @@ const ScoreEntry = () => {
     }
   }, [filters.sportItemId]);
 
+  useEffect(() => {
+    if (selectedItem) {
+      const defaultStage = selectedItem.hasPreliminary === 0 ? 2 : 1;
+      setFormData(prev => ({ ...prev, stage: defaultStage, enrollmentId: '' }));
+    }
+  }, [selectedItem?.id]);
+
   const loadScores = async () => {
     try {
       const params = {};
@@ -353,8 +360,8 @@ const ScoreEntry = () => {
                   onChange={(e) => setFormData({ ...formData, stage: e.target.value, enrollmentId: '' })}
                   disabled={!!editingScore}
                 >
-                  <MenuItem value={1}>预赛</MenuItem>
-                  <MenuItem value={2}>决赛</MenuItem>
+                  {selectedItem?.hasPreliminary !== 0 && <MenuItem value={1}>预赛</MenuItem>}
+                  {selectedItem?.hasFinal !== 0 && <MenuItem value={2}>决赛</MenuItem>}
                 </Select>
               </FormControl>
 

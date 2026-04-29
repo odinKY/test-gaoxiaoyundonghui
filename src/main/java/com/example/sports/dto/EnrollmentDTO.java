@@ -27,4 +27,5 @@ public class EnrollmentDTO {
     private String sportsMeetName;
     private LocalDateTime auditTime;
     private String auditUserName;
+    private Boolean hasScore;
 }

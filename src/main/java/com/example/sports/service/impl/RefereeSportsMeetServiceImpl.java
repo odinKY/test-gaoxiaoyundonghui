@@ -45,7 +45,7 @@ public class RefereeSportsMeetServiceImpl implements RefereeSportsMeetService {
                 .orElseThrow(() -> new RuntimeException("运动会不存在"));
 
         // 检查是否已经分配
-        if (refereeSportsMeetRepository.existsByUserAndSportsMeetIdAndStatus(user, sportsMeetId)) {
+        if (refereeSportsMeetRepository.existsByUserIdAndSportsMeetIdAndStatus(user.getId(), sportsMeetId)) {
             throw new RuntimeException("该裁判已经拥有此运动会的权限");
         }
 
@@ -71,13 +71,14 @@ public class RefereeSportsMeetServiceImpl implements RefereeSportsMeetService {
 
     @Override
     public boolean hasPermission(User user, Integer sportsMeetId) {
-        // 管理员和系统管理员拥有所有权限
-        if ("ROLE_ADMIN".equals(user.getRole().getRoleCode())) {
+        String roleCode = userRepository.findRoleCodeByUserId(user.getId());
+
+        if ("ROLE_ADMIN".equals(roleCode)) {
             return true;
         }
 
-        if ("ROLE_REFEREE".equals(user.getRole().getRoleCode())) {
-            return refereeSportsMeetRepository.existsByUserAndSportsMeetIdAndStatus(user, sportsMeetId);
+        if ("ROLE_REFEREE".equals(roleCode)) {
+            return refereeSportsMeetRepository.existsByUserIdAndSportsMeetIdAndStatus(user.getId(), sportsMeetId);
         }
 
         return false;

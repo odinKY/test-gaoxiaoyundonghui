@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Grid, Paper, Card, CardContent, CardHeader, Divider, Avatar } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../../components/Layout';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -9,31 +9,39 @@ import { extractApiArray } from '../../utils/helpers';
 const StudentDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [stats, setStats] = useState([
     { title: '已报名项目', value: 0, color: 'primary' },
     { title: '已完成项目', value: 0, color: 'success' },
     { title: '待完成项目', value: 0, color: 'warning' },
   ]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const loadStats = async () => {
       try {
         const response = await api.get('/enrollments/my');
         const enrollments = extractApiArray(response);
-        const enrolled = enrollments.filter(e => e.status === 1).length;
-        const completed = enrollments.filter(e => e.auditStatus === 1).length;
-        const pending = enrolled - completed;
+        const approved = enrollments.filter(e => e.status === 1);
+        const completed = approved.filter(e => e.hasScore === true).length;
+        const pending = approved.filter(e => e.hasScore !== true).length;
         setStats([
-          { title: '已报名项目', value: enrolled, color: 'primary' },
-          { title: '已审核通过', value: completed, color: 'success' },
-          { title: '待审核', value: Math.max(0, pending), color: 'warning' },
+          { title: '已报名项目', value: approved.length, color: 'primary' },
+          { title: '已完成项目', value: completed, color: 'success' },
+          { title: '待完成项目', value: pending, color: 'warning' },
         ]);
       } catch (err) {
         console.error('加载统计数据失败', err);
       }
     };
     loadStats();
-  }, []);
+  }, [user?.userId, refreshKey]);
+
+  useEffect(() => {
+    if (location.pathname === '/student') {
+      setRefreshKey(k => k + 1);
+    }
+  }, [location.pathname]);
 
   return (
     <Layout>

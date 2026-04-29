@@ -1,7 +1,6 @@
 package com.example.sports.repository;
 
 import com.example.sports.entity.RefereeSportsMeet;
-import com.example.sports.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,8 +20,8 @@ public interface RefereeSportsMeetRepository extends JpaRepository<RefereeSports
     /**
      * 检查裁判是否有权限管理指定运动会
      */
-    @Query("SELECT COUNT(*) > 0 FROM RefereeSportsMeet rsm WHERE rsm.user = :user AND rsm.sportsMeet.id = :sportsMeetId AND rsm.status = 1")
-    boolean existsByUserAndSportsMeetIdAndStatus(@Param("user") User user, @Param("sportsMeetId") Integer sportsMeetId);
+    @Query("SELECT COUNT(*) > 0 FROM RefereeSportsMeet rsm WHERE rsm.user.id = :userId AND rsm.sportsMeet.id = :sportsMeetId AND rsm.status = 1")
+    boolean existsByUserIdAndSportsMeetIdAndStatus(@Param("userId") Integer userId, @Param("sportsMeetId") Integer sportsMeetId);
 
     /**
      * 根据裁判ID和运动会ID删除关联

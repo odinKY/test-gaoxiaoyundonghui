@@ -51,39 +51,31 @@ public class ScoreController {
 
     @PostMapping
     public Result<ScoreDTO> inputScore(@RequestBody ScoreDTO scoreDTO) {
-        try {
-            User currentUser = getCurrentUser();
+        User currentUser = getCurrentUser();
 
-            if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
-                if (!refereeSportsMeetService.hasPermission(currentUser, scoreDTO.getSportsMeetId())) {
-                    return Result.error(403, "无权限录入该运动会的成绩");
-                }
+        if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
+            if (!refereeSportsMeetService.hasPermission(currentUser, scoreDTO.getSportsMeetId())) {
+                throw new com.example.sports.exception.BusinessException("无权限录入该运动会的成绩");
             }
-
-            scoreDTO.setRefereeId(currentUser.getId());
-            ScoreDTO created = scoreService.inputScore(scoreDTO);
-            return Result.success("成绩录入成功", created);
-        } catch (Exception e) {
-            return Result.error(500, "成绩录入失败: " + e.getMessage());
         }
+
+        scoreDTO.setRefereeId(currentUser.getId());
+        ScoreDTO created = scoreService.inputScore(scoreDTO);
+        return Result.success("成绩录入成功", created);
     }
 
     @PutMapping("/{id}")
     public Result<ScoreDTO> updateScore(@PathVariable Integer id, @RequestBody ScoreDTO scoreDTO) {
-        try {
-            User currentUser = getCurrentUser();
+        User currentUser = getCurrentUser();
 
-            if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
-                if (!refereeSportsMeetService.hasPermission(currentUser, scoreDTO.getSportsMeetId())) {
-                    return Result.error(403, "无权限更新该运动会的成绩");
-                }
+        if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
+            if (!refereeSportsMeetService.hasPermission(currentUser, scoreDTO.getSportsMeetId())) {
+                throw new com.example.sports.exception.BusinessException("无权限更新该运动会的成绩");
             }
-
-            ScoreDTO updated = scoreService.updateScore(id, scoreDTO);
-            return Result.success("成绩更新成功", updated);
-        } catch (Exception e) {
-            return Result.error(500, "成绩更新失败: " + e.getMessage());
         }
+
+        ScoreDTO updated = scoreService.updateScore(id, scoreDTO);
+        return Result.success("成绩更新成功", updated);
     }
 
     @GetMapping("/my")
@@ -110,21 +102,17 @@ public class ScoreController {
     public Result<Void> calculateRanking(
             @PathVariable Integer itemId,
             @PathVariable Integer stage) {
-        try {
-            User currentUser = getCurrentUser();
+        User currentUser = getCurrentUser();
 
-            if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
-                SportItem item = sportItemRepository.findById(itemId).orElse(null);
-                if (item != null && !refereeSportsMeetService.hasPermission(currentUser, item.getSportsMeet().getId())) {
-                    return Result.error(403, "无权限计算该项目的排名");
-                }
+        if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
+            SportItem item = sportItemRepository.findById(itemId).orElse(null);
+            if (item != null && !refereeSportsMeetService.hasPermission(currentUser, item.getSportsMeet().getId())) {
+                throw new com.example.sports.exception.BusinessException("无权限计算该项目的排名");
             }
-
-            scoreService.calculateRanking(itemId, stage);
-            return Result.success("排名计算成功", null);
-        } catch (Exception e) {
-            return Result.error(500, "排名计算失败: " + e.getMessage());
         }
+
+        scoreService.calculateRanking(itemId, stage);
+        return Result.success("排名计算成功", null);
     }
 
     @GetMapping("/student")
@@ -135,20 +123,16 @@ public class ScoreController {
 
     @DeleteMapping("/{id}")
     public Result<Void> deleteScore(@PathVariable Integer id) {
-        try {
-            User currentUser = getCurrentUser();
+        User currentUser = getCurrentUser();
 
-            if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
-                Score score = scoreService.getScoreById(id);
-                if (score != null && score.getSportItem() != null && !refereeSportsMeetService.hasPermission(currentUser, score.getSportItem().getSportsMeet().getId())) {
-                    return Result.error(403, "无权限删除该成绩");
-                }
+        if ("ROLE_REFEREE".equals(currentUser.getRole().getRoleCode())) {
+            Score score = scoreService.getScoreById(id);
+            if (score != null && score.getSportItem() != null && !refereeSportsMeetService.hasPermission(currentUser, score.getSportItem().getSportsMeet().getId())) {
+                throw new com.example.sports.exception.BusinessException("无权限删除该成绩");
             }
-
-            scoreService.deleteScore(id);
-            return Result.success("成绩删除成功", null);
-        } catch (Exception e) {
-            return Result.error(500, "成绩删除失败: " + e.getMessage());
         }
+
+        scoreService.deleteScore(id);
+        return Result.success("成绩删除成功", null);
     }
 }

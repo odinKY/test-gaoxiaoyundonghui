@@ -225,6 +225,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             dto.setAuditUserName(enrollment.getAuditUser().getRealName());
         }
 
+        List<Score> scores = scoreRepository.findByEnrollmentId(enrollment.getId());
+        dto.setHasScore(!scores.isEmpty());
+
         return dto;
     }
 }
