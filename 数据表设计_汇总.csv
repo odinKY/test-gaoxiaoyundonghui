@@ -1,0 +1,87 @@
+序号,表名,字段名,数据类型,约束条件,是否为空,说明
+1,department,id,INT,主键 自增,否,院系ID
+1,department,dept_code,VARCHAR(20),唯一 非空,否,院系代码
+1,department,dept_name,VARCHAR(100),非空,否,院系名称
+1,department,description,VARCHAR(500),—,是,描述
+1,department,create_time,DATETIME,默认当前时间,否,创建时间
+1,department,update_time,DATETIME,自动更新,否,更新时间
+2,role,id,INT,主键 自增,否,角色ID
+2,role,role_name,VARCHAR(50),非空,否,角色名称
+2,role,role_code,VARCHAR(50),唯一 非空,否,角色编码
+2,role,description,VARCHAR(200),—,是,角色描述
+2,role,permissions,TEXT,—,是,权限列表
+2,role,create_time,DATETIME,默认当前时间,否,创建时间
+2,role,update_time,DATETIME,自动更新,否,更新时间
+3,user,id,INT,主键 自增,否,用户ID
+3,user,username,VARCHAR(50),唯一 非空,否,用户名(登录账号)
+3,user,password,VARCHAR(255),非空,否,密码(Bcrypt加密)
+3,user,real_name,VARCHAR(50),非空,否,真实姓名
+3,user,gender,TINYINT,默认1,否,性别(1:男 2:女)
+3,user,phone,VARCHAR(20),—,是,手机号
+3,user,email,VARCHAR(100),—,是,邮箱
+3,user,role_id,INT,外键 非空,否,角色ID
+3,user,dept_id,INT,外键,是,院系ID
+3,user,student_id,VARCHAR(20),唯一,是,学号(学生专用)
+3,user,status,TINYINT,默认1,否,状态(1:正常 0:禁用)
+3,user,create_time,DATETIME,默认当前时间,否,创建时间
+3,user,update_time,DATETIME,自动更新,否,更新时间
+4,sports_meet,id,INT,主键 自增,否,运动会ID
+4,sports_meet,meet_name,VARCHAR(100),非空,否,运动会名称
+4,sports_meet,meet_number,VARCHAR(20),—,是,届数(如:第1届)
+4,sports_meet,start_date,DATE,—,是,开始日期
+4,sports_meet,end_date,DATE,—,是,结束日期
+4,sports_meet,is_current,TINYINT,默认0,否,是否当前届(1:是 0:否)
+4,sports_meet,status,TINYINT,默认1,否,状态(1:未开始 2:进行中 3:已结束)
+4,sports_meet,location,VARCHAR(200),—,是,举办地点
+4,sports_meet,description,TEXT,—,是,描述
+4,sports_meet,create_time,DATETIME,默认当前时间,否,创建时间
+4,sports_meet,update_time,DATETIME,自动更新,否,更新时间
+5,sport_item,id,INT,主键 自增,否,项目ID
+5,sport_item,item_name,VARCHAR(100),非空,否,项目名称
+5,sport_item,item_code,VARCHAR(20),非空,否,项目代码
+5,sport_item,item_type,TINYINT,非空,否,类型(1:个人 2:团体)
+5,sport_item,gender_limit,TINYINT,默认0,否,性别限制(0:不限 1:男 2:女)
+5,sport_item,sports_meet_id,INT,外键 非空,否,所属运动会ID
+5,sport_item,rule_description,TEXT,—,是,比赛规则
+5,sport_item,max_participants,INT,—,是,最大参赛人数
+5,sport_item,has_preliminary,TINYINT,默认1,否,是否有预赛(1:有 0:无)
+5,sport_item,has_final,TINYINT,默认1,否,是否有决赛(1:有 0:无)
+5,sport_item,scoring_rule,VARCHAR(500),—,是,计分规则
+5,sport_item,sort_direction,VARCHAR(4),默认ASC,否,排序方向(ASC/DESC)
+5,sport_item,status,TINYINT,默认1,否,状态(1:启用 0:禁用)
+5,sport_item,create_time,DATETIME,默认当前时间,否,创建时间
+5,sport_item,update_time,DATETIME,自动更新,否,更新时间
+6,enrollment,id,INT,主键 自增,否,报名ID
+6,enrollment,student_id,INT,外键 非空,否,学生用户ID
+6,enrollment,item_id,INT,外键 非空,否,项目ID
+6,enrollment,team_id,INT,外键,是,队伍ID(团体赛使用)
+6,enrollment,enroll_time,DATETIME,默认当前时间,否,报名时间
+6,enrollment,audit_status,TINYINT,默认0,否,审核状态(0:待审核 1:通过 2:拒绝)
+6,enrollment,audit_user_id,INT,外键,是,审核人ID
+6,enrollment,audit_time,DATETIME,—,是,审核时间
+6,enrollment,audit_remark,VARCHAR(500),—,是,审核备注
+6,enrollment,competition_number,VARCHAR(20),—,是,参赛号码
+6,enrollment,status,TINYINT,默认1,否,状态(1:有效 0:取消)
+6,enrollment,create_time,DATETIME,默认当前时间,否,创建时间
+6,enrollment,update_time,DATETIME,自动更新,否,更新时间
+7,score,id,INT,主键 自增,否,成绩ID
+7,score,enrollment_id,INT,外键 非空,否,报名ID
+7,score,item_id,INT,外键 非空,否,项目ID
+7,score,score_value,DECIMAL(10,2),—,是,分数(径赛用时间,田赛用分数)
+7,score,score_text,VARCHAR(50),—,是,成绩文本(如:11.23秒)
+7,score,rank,INT,—,是,排名
+7,score,stage,TINYINT,非空,否,阶段(1:预赛 2:决赛)
+7,score,group_num,INT,—,是,组次
+7,score,referee_id,INT,外键,是,录入裁判ID
+7,score,input_time,DATETIME,默认当前时间,否,录入时间
+7,score,verify_status,TINYINT,默认0,否,核实状态(0:待核实 1:已核实 2:已修改)
+7,score,remark,VARCHAR(500),—,是,备注
+7,score,create_time,DATETIME,默认当前时间,否,创建时间
+7,score,update_time,DATETIME,自动更新,否,更新时间
+8,team,id,INT,主键 自增,否,队伍ID
+8,team,team_name,VARCHAR(100),非空,否,队伍名称
+8,team,item_id,INT,外键 非空,否,所属项目ID
+8,team,dept_id,INT,外键,是,院系ID
+8,team,status,TINYINT,默认1,否,状态(1:有效 0:无效)
+8,team,create_time,DATETIME,默认当前时间,否,创建时间
+8,team,update_time,DATETIME,自动更新,否,更新时间

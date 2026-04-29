@@ -1,0 +1,382 @@
+================================================================================
+                        高校运动会管理系统数据库设计
+================================================================================
+
+一、数据库概述
+================================================================================
+
+1.1 数据库基本信息
+    数据库名称：university_sports_system
+    数据库类型：MySQL 8.0
+    字符集：utf8mb4
+    排序规则：utf8mb4_unicode_ci
+
+1.2 E-R图核心实体
+    ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+    │    Role     │────<│    User     │>────│ Department  │
+    │   角色表    │     │   用户表    │     │   院系表    │
+    └─────────────┘     └─────────────┘     └─────────────┘
+                             │
+                             │
+                             ▼
+    ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+    │  Team       │────<│  SportItem  │>────│ SportsMeet  │
+    │   队伍表    │     │   项目表    │     │   运动会表   │
+    └─────────────┘     └─────────────┘     └─────────────┘
+                             │
+                             │
+                             ▼
+                      ┌─────────────┐     ┌─────────────┐
+                      │  Enrollment │────<│   Score     │
+                      │   报名表    │     │   成绩表    │
+                      └─────────────┘     └─────────────┘
+
+================================================================================
+
+二、数据表详细设计
+================================================================================
+
+2.1 院系表 (department)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     院系ID
+dept_code        VARCHAR(20)    NOT NULL, UNIQUE      院系代码
+dept_name        VARCHAR(100)   NOT NULL              院系名称
+description      VARCHAR(500)                        描述
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                                     TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                                     CURRENT_TIMESTAMP
+
+索引：dept_code (UNIQUE)
+
+================================================================================
+
+2.2 角色表 (role)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     角色ID
+role_name        VARCHAR(50)    NOT NULL              角色名称
+role_code        VARCHAR(50)    NOT NULL, UNIQUE      角色编码
+description      VARCHAR(200)                        角色描述
+permissions      TEXT                               权限列表(JSON格式)
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+角色数据：
+  - ROLE_ADMIN   (ID=1)  系统管理员
+  - ROLE_STUDENT (ID=2) 学生
+  - ROLE_REFEREE (ID=3) 裁判员
+
+================================================================================
+
+2.3 用户表 (user)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     用户ID
+username         VARCHAR(50)    NOT NULL, UNIQUE      用户名(登录账号)
+password         VARCHAR(255)   NOT NULL              密码(Bcrypt加密)
+real_name        VARCHAR(50)    NOT NULL              真实姓名
+gender           TINYINT        DEFAULT 1             性别(1:男 2:女)
+phone            VARCHAR(20)                          手机号
+email            VARCHAR(100)                         邮箱
+role_id          INT            NOT NULL, FK           角色ID
+dept_id          INT                 FK               院系ID
+student_id       VARCHAR(20)    UNIQUE                学号(学生专用)
+status           TINYINT        DEFAULT 1             状态(1:正常 0:禁用)
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+索引：
+  - username (UNIQUE)
+  - student_id (UNIQUE)
+  - role_id (普通索引)
+  - dept_id (普通索引)
+
+外键关系：
+  - role_id REFERENCES role(id)
+  - dept_id REFERENCES department(id)
+
+================================================================================
+
+2.4 运动会表 (sports_meet)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     运动会ID
+meet_name        VARCHAR(100)   NOT NULL              运动会名称
+meet_number      VARCHAR(20)                          届数(如:第1届)
+start_date       DATE                                 开始日期
+end_date         DATE                                 结束日期
+is_current       TINYINT        DEFAULT 0             是否当前届(1:是 0:否)
+status           TINYINT        DEFAULT 1              状态(1:未开始 2:进行中
+                                                       3:已结束)
+location         VARCHAR(200)                         举办地点
+description      TEXT                                  描述
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+================================================================================
+
+2.5 运动项目表 (sport_item)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     项目ID
+item_name        VARCHAR(100)   NOT NULL              项目名称
+item_code        VARCHAR(20)    NOT NULL              项目代码
+item_type        TINYINT        NOT NULL              类型(1:个人 2:团体)
+gender_limit     TINYINT        DEFAULT 0              性别限制(0:不限 1:男
+                                                       2:女)
+sports_meet_id   INT            NOT NULL, FK           运动会ID
+rule_description TEXT                                  比赛规则
+max_participants INT                                最大参赛人数
+has_preliminary  TINYINT        DEFAULT 1             是否有预赛(1:有 0:无)
+has_final        TINYINT        DEFAULT 1              是否有决赛(1:有 0:无)
+scoring_rule     VARCHAR(500)                         计分规则
+sort_direction   VARCHAR(4)     DEFAULT 'ASC'         排名方向(ASC/DESC)
+status           TINYINT        DEFAULT 1              状态(1:启用 0:禁用)
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+索引：
+  - sports_meet_id (普通索引)
+
+外键关系：
+  - sports_meet_id REFERENCES sports_meet(id)
+
+================================================================================
+
+2.6 报名表 (enrollment)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     报名ID
+student_id       INT            NOT NULL, FK           学生ID
+item_id          INT            NOT NULL, FK           项目ID
+team_id          INT                 FK               队伍ID(团体项目)
+enroll_time      DATETIME       DEFAULT                报名时间
+                                   CURRENT_TIMESTAMP
+audit_status     TINYINT        DEFAULT 0              审核状态(0:待审核
+                                                       1:通过 2:拒绝)
+audit_user_id    INT                 FK               审核人ID
+audit_time       DATETIME                               审核时间
+audit_remark     VARCHAR(500)                         审核备注
+competition_     VARCHAR(20)                          参赛号码
+number
+status           TINYINT        DEFAULT 1             状态(1:有效 0:取消)
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+索引：
+  - student_id (普通索引)
+  - item_id (普通索引)
+  - team_id (普通索引)
+
+外键关系：
+  - student_id REFERENCES user(id)
+  - item_id REFERENCES sport_item(id)
+  - audit_user_id REFERENCES user(id)
+
+业务约束：
+  - 同一学生同一项目不能重复报名
+
+================================================================================
+
+2.7 成绩表 (score)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     成绩ID
+enrollment_id    INT            NOT NULL, FK           报名ID
+item_id          INT            NOT NULL, FK           项目ID
+score_value      DECIMAL(10,2)                         分数(时间/距离)
+score_text       VARCHAR(50)                           成绩文本(如:11.23秒)
+rank             INT                                   排名
+stage            TINYINT        NOT NULL              阶段(1:预赛 2:决赛)
+group_num        INT                                   组次
+referee_id       INT                 FK               录入裁判ID
+input_time       DATETIME       DEFAULT                录入时间
+                                   CURRENT_TIMESTAMP
+verify_status    TINYINT        DEFAULT 0              核实状态(0:待核实
+                                                       1:已核实 2:已修改)
+remark           VARCHAR(500)                         备注
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+索引：
+  - enrollment_id (普通索引)
+  - item_id (普通索引)
+  - referee_id (普通索引)
+
+外键关系：
+  - enrollment_id REFERENCES enrollment(id)
+  - item_id REFERENCES sport_item(id)
+  - referee_id REFERENCES user(id)
+
+================================================================================
+
+2.8 队伍表 (team)
+--------------------------------------------------------------------------------
+字段名            类型           约束                  说明
+--------------------------------------------------------------------------------
+id               INT            PRIMARY KEY, AUTO     队伍ID
+team_name        VARCHAR(100)   NOT NULL              队伍名称
+item_id          INT            NOT NULL, FK           所属项目ID
+dept_id          INT                 FK               院系ID
+status           TINYINT        DEFAULT 1              状态(1:有效 0:无效)
+create_time      DATETIME       DEFAULT CURRENT_      创建时间
+                                   TIMESTAMP
+update_time      DATETIME       ON UPDATE             更新时间
+                                   CURRENT_TIMESTAMP
+
+索引：
+  - item_id (普通索引)
+  - dept_id (普通索引)
+
+外键关系：
+  - item_id REFERENCES sport_item(id)
+  - dept_id REFERENCES department(id)
+
+================================================================================
+
+三、数据库视图
+================================================================================
+
+3.1 用户角色视图 (v_user_role)
+--------------------------------------------------------------------------------
+整合用户信息、角色名称、角色编码、院系名称
+用途：简化用户查询，不用每次都做JOIN
+
+3.2 成绩明细视图 (v_score_detail)
+--------------------------------------------------------------------------------
+整合成绩、学生姓名、学号、项目名称、项目类型、运动会名称
+用途：成绩查询和展示
+
+================================================================================
+
+四、表关系图
+================================================================================
+
+department (1)────< (N) user
+                           │
+                           │
+role (1)───────────────> (N) user
+                           │
+                           │
+user (N)─────< (1) enrollment >-----(1) sport_item
+                           │                    │
+                           │                    │
+                           │              (N) sports_meet
+                           │
+                           │
+                    (1) team >-----(N) enrollment
+                           │
+                           │
+                    (1) sport_item
+
+说明：
+  - < 表示"多端"
+  - > 表示"一端"
+
+================================================================================
+
+五、索引设计
+================================================================================
+
+表名          索引名称          字段                类型      用途
+--------------------------------------------------------------------------------
+department    PRIMARY           id                  主键索引   主键
+role          PRIMARY           id                  主键索引   主键
+user          PRIMARY           id                  主键索引   主键
+user          uk_username       username            唯一索引   登录查询
+user          uk_student_id     student_id          唯一索引   学号查询
+user          idx_role_id       role_id             普通索引   角色筛选
+user          idx_dept_id       dept_id             普通索引   院系筛选
+user          idx_status        status              普通索引   状态筛选
+sports_meet   PRIMARY           id                  主键索引   主键
+sport_item    PRIMARY           id                  主键索引   主键
+sport_item    idx_meet_id       sports_meet_id      普通索引   运动会筛选
+enrollment    PRIMARY           id                  主键索引   主键
+enrollment    idx_student_id     student_id          普通索引   学生筛选
+enrollment    idx_item_id        item_id             普通索引   项目筛选
+score         PRIMARY           id                  主键索引   主键
+score         idx_enroll_id     enrollment_id       普通索引   报名筛选
+score         idx_item_stage    (item_id, stage)    复合索引   项目阶段筛选
+team          PRIMARY           id                  主键索引   主键
+
+================================================================================
+
+六、安全性设计
+================================================================================
+
+6.1 密码安全
+    - 使用BCryptPasswordEncoder加密存储
+    - 密码字段长度255位，足够存储BCrypt哈希
+
+6.2 外键约束
+    - 所有外键关系均设置级联更新
+    - 确保参照完整性
+
+6.3 敏感操作
+    - 删除操作采用逻辑删除(status字段)而非物理删除
+    - 运动会、项目等重要数据保留审计信息
+
+================================================================================
+
+七、优化建议
+================================================================================
+
+7.1 查询优化
+    - 对高频查询字段建立索引
+    - 合理使用复合索引
+    - 避免SELECT *
+
+7.2 分页查询
+    - 列表查询必须使用LIMIT分页
+    - 大数据量表考虑分区
+
+7.3 缓存策略
+    - 角色、院系等基础数据可考虑缓存
+    - 运动会当前届信息可缓存
+
+================================================================================
+
+八、数据库初始化数据
+================================================================================
+
+8.1 默认角色
+    1) 系统管理员 (ROLE_ADMIN)
+    2) 学生 (ROLE_STUDENT)
+    3) 裁判员 (ROLE_REFEREE)
+
+8.2 默认院系
+    1) 计算机科学与技术学院 (CS)
+    2) 电子工程学院 (EE)
+    3) 机械工程学院 (ME)
+    4) 土木工程学院 (CE)
+    5) 经济管理学院 (BE)
+
+8.3 默认管理员
+    username: admin
+    password: admin123 (BCrypt加密)
+    role: ROLE_ADMIN
+
+================================================================================
+                            数据库设计结束
+================================================================================

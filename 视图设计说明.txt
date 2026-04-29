@@ -1,0 +1,206 @@
+================================================================================
+                              数据库视图设计
+================================================================================
+
+4.1 用户角色视图 (v_user_role)
+================================================================================
+
+4.1.1 视图定义
+--------------------------------------------------------------------------------
+CREATE VIEW v_user_role AS
+SELECT
+    u.id AS user_id,
+    u.username,
+    u.real_name,
+    u.gender,
+    u.phone,
+    u.email,
+    u.student_id,
+    u.status AS user_status,
+    u.create_time AS user_create_time,
+    u.update_time AS user_update_time,
+    r.id AS role_id,
+    r.role_name,
+    r.role_code,
+    r.description AS role_description,
+    d.id AS dept_id,
+    d.dept_code,
+    d.dept_name,
+    d.description AS dept_description
+FROM user u
+LEFT JOIN role r ON u.role_id = r.id
+LEFT JOIN department d ON u.dept_id = d.id;
+
+4.1.2 视图字段说明
+--------------------------------------------------------------------------------
+┌─────────────────┬──────────────┬────────────────────────────────────┐
+│     字段名       │   数据类型   │              说明                   │
+├─────────────────┼──────────────┼────────────────────────────────────┤
+│ user_id         │ INT          │ 用户ID                             │
+│ username        │ VARCHAR(50)  │ 用户名(登录账号)                   │
+│ real_name       │ VARCHAR(50)  │ 真实姓名                           │
+│ gender          │ TINYINT      │ 性别(1:男 2:女)                    │
+│ phone           │ VARCHAR(20)  │ 手机号                             │
+│ email           │ VARCHAR(100) │ 邮箱                               │
+│ student_id      │ VARCHAR(20)  │ 学号                               │
+│ user_status     │ TINYINT      │ 用户状态(1:正常 0:禁用)            │
+│ user_create_time│ DATETIME     │ 用户创建时间                       │
+│ user_update_time│ DATETIME     │ 用户更新时间                       │
+│ role_id         │ INT          │ 角色ID                             │
+│ role_name       │ VARCHAR(50)  │ 角色名称                           │
+│ role_code       │ VARCHAR(50)  │ 角色编码                           │
+│ role_description│ VARCHAR(200) │ 角色描述                           │
+│ dept_id         │ INT          │ 院系ID                             │
+│ dept_code       │ VARCHAR(20)  │ 院系代码                           │
+│ dept_name       │ VARCHAR(100) │ 院系名称                           │
+│ dept_description│ VARCHAR(500) │ 院系描述                           │
+└─────────────────┴──────────────┴────────────────────────────────────┘
+
+4.1.3 视图用途
+--------------------------------------------------------------------------------
+(1) 简化用户查询：不需要每次都进行JOIN操作
+(2) 用户信息展示：一次性获取用户及其角色、院系信息
+(3) 权限验证：根据role_code快速判断用户角色类型
+(4) 报表统计：按角色、院系统计用户数量
+
+4.1.4 使用示例
+--------------------------------------------------------------------------------
+-- 查询所有管理员信息
+SELECT * FROM v_user_role WHERE role_code = 'ROLE_ADMIN';
+
+-- 查询某院系的学生列表
+SELECT * FROM v_user_role WHERE dept_name = '计算机科学与技术学院';
+
+-- 统计各角色用户数量
+SELECT role_name, COUNT(*) FROM v_user_role GROUP BY role_name;
+
+
+================================================================================
+
+4.2 成绩明细视图 (v_score_detail)
+================================================================================
+
+4.2.1 视图定义
+--------------------------------------------------------------------------------
+CREATE VIEW v_score_detail AS
+SELECT
+    s.id AS score_id,
+    s.score_value,
+    s.score_text,
+    s.rank,
+    s.stage,
+    s.group_num,
+    s.input_time,
+    s.verify_status,
+    s.remark,
+    e.id AS enrollment_id,
+    e.enroll_time,
+    e.competition_number,
+    e.audit_status,
+    e.status AS enrollment_status,
+    u.id AS student_id,
+    u.username AS student_username,
+    u.real_name AS student_name,
+    u.gender AS student_gender,
+    u.student_id AS student_no,
+    u.phone AS student_phone,
+    si.id AS item_id,
+    si.item_name,
+    si.item_code,
+    si.item_type,
+    si.gender_limit,
+    sm.id AS sports_meet_id,
+    sm.meet_name,
+    sm.meet_number,
+    sm.start_date,
+    sm.end_date,
+    sm.status AS sports_meet_status,
+    r.id AS referee_id,
+    r.username AS referee_username,
+    r.real_name AS referee_name,
+    t.id AS team_id,
+    t.team_name,
+    d.id AS team_dept_id,
+    d.dept_name AS team_dept_name
+FROM score s
+LEFT JOIN enrollment e ON s.enrollment_id = e.id
+LEFT JOIN user u ON e.student_id = u.id
+LEFT JOIN sport_item si ON s.item_id = si.id
+LEFT JOIN sports_meet sm ON si.sports_meet_id = sm.id
+LEFT JOIN user r ON s.referee_id = r.id
+LEFT JOIN team t ON e.team_id = t.id
+LEFT JOIN department d ON t.dept_id = d.id;
+
+4.2.2 视图字段说明
+--------------------------------------------------------------------------------
+┌─────────────────┬──────────────┬────────────────────────────────────┐
+│     字段名       │   数据类型   │              说明                   │
+├─────────────────┼──────────────┼────────────────────────────────────┤
+│ score_id        │ INT          │ 成绩ID                             │
+│ score_value     │ DECIMAL      │ 成绩数值                           │
+│ score_text      │ VARCHAR(50)  │ 成绩文本                           │
+│ rank            │ INT          │ 排名                               │
+│ stage           │ TINYINT      │ 阶段(1:预赛 2:决赛)                │
+│ group_num       │ INT          │ 组次                               │
+│ input_time      │ DATETIME     │ 录入时间                           │
+│ verify_status   │ TINYINT      │ 核实状态                           │
+│ remark          │ VARCHAR(500) │ 备注                               │
+│ enrollment_id   │ INT          │ 报名ID                             │
+│ enroll_time     │ DATETIME     │ 报名时间                           │
+│ competition_number│ VARCHAR(20) │ 参赛号码                           │
+│ audit_status    │ TINYINT      │ 审核状态                           │
+│ enrollment_status│ TINYINT     │ 报名状态                           │
+│ student_id      │ INT          │ 学生用户ID                         │
+│ student_username│ VARCHAR(50)  │ 学生用户名                         │
+│ student_name    │ VARCHAR(50)  │ 学生姓名                           │
+│ student_gender  │ TINYINT      │ 学生性别                           │
+│ student_no      │ VARCHAR(20)  │ 学号                               │
+│ student_phone   │ VARCHAR(20)  │ 学生电话                           │
+│ item_id         │ INT          │ 项目ID                             │
+│ item_name       │ VARCHAR(100) │ 项目名称                           │
+│ item_code       │ VARCHAR(20)  │ 项目代码                           │
+│ item_type       │ TINYINT      │ 项目类型(1:个人 2:团体)            │
+│ gender_limit    │ TINYINT      │ 性别限制                           │
+│ sports_meet_id  │ INT          │ 运动会ID                           │
+│ meet_name       │ VARCHAR(100) │ 运动会名称                         │
+│ meet_number     │ VARCHAR(20)  │ 届数                               │
+│ start_date      │ DATE         │ 开始日期                           │
+│ end_date        │ DATE         │ 结束日期                           │
+│ sports_meet_status│ TINYINT    │ 运动会状态                         │
+│ referee_id      │ INT          │ 录入裁判ID                         │
+│ referee_username│ VARCHAR(50)  │ 裁判用户名                         │
+│ referee_name    │ VARCHAR(50)  │ 裁判姓名                           │
+│ team_id         │ INT          │ 队伍ID                             │
+│ team_name       │ VARCHAR(100) │ 队伍名称                           │
+│ team_dept_id    │ INT          │ 队伍院系ID                         │
+│ team_dept_name  │ VARCHAR(100) │ 队伍院系名称                       │
+└─────────────────┴──────────────┴────────────────────────────────────┘
+
+4.2.3 视图用途
+--------------------------------------------------------------------------------
+(1) 成绩查询展示：一次性获取成绩及学生、项目、运动会的完整信息
+(2) 成绩报表生成：按运动会、项目、阶段等维度统计成绩
+(3) 排名公示：获取各项目各阶段的排名信息
+(4) 成绩审核：查看成绩录入的详细信息及录入人
+
+4.2.4 使用示例
+--------------------------------------------------------------------------------
+-- 查询某运动会所有成绩
+SELECT * FROM v_score_detail WHERE sports_meet_id = 1;
+
+-- 查询某项目预赛成绩及排名
+SELECT student_name, score_value, score_text, rank
+FROM v_score_detail
+WHERE item_name = '100米' AND stage = 1
+ORDER BY rank;
+
+-- 查询某学生的所有成绩
+SELECT * FROM v_score_detail WHERE student_no = '20210001';
+
+-- 查询某裁判录入的所有成绩
+SELECT * FROM v_score_detail WHERE referee_name = '张三';
+
+
+================================================================================
+                              视图设计结束
+================================================================================

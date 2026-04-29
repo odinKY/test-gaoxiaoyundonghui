@@ -1,0 +1,117 @@
+@startuml 高校运动会管理系统表关系图
+
+' ============================================
+' 表关系图
+' ============================================
+
+skinparam backgroundColor #FFFFFF
+skinparam dpi 150
+
+' 启用特殊字符支持
+skinparam activity {
+  FontName @Arial Unicode MS
+}
+
+' 定义表格样式
+skinparam tableStyle {
+  BackgroundColor #E3F2FD
+  BorderColor #1976D2
+  FontSize 12
+  HeaderBackground #BBDEFB
+}
+
+' ============================================
+' 表定义
+' ============================================
+
+[department] {
+  * id : INT (PK)
+  dept_code : VARCHAR(20)
+  dept_name : VARCHAR(100)
+}
+
+[role] {
+  * id : INT (PK)
+  role_name : VARCHAR(50)
+  role_code : VARCHAR(50)
+}
+
+[user] {
+  * id : INT (PK)
+  username : VARCHAR(50)
+  password : VARCHAR(255)
+  real_name : VARCHAR(50)
+  * role_id : INT (FK)
+  * dept_id : INT (FK)
+}
+
+[sports_meet] {
+  * id : INT (PK)
+  meet_name : VARCHAR(100)
+  start_date : DATE
+  end_date : DATE
+}
+
+[sport_item] {
+  * id : INT (PK)
+  item_name : VARCHAR(100)
+  * sports_meet_id : INT (FK)
+}
+
+[team] {
+  * id : INT (PK)
+  team_name : VARCHAR(100)
+  * item_id : INT (FK)
+  * dept_id : INT (FK)
+}
+
+[enrollment] {
+  * id : INT (PK)
+  * student_id : INT (FK)
+  * item_id : INT (FK)
+  * team_id : INT (FK)
+}
+
+[score] {
+  * id : INT (PK)
+  * enrollment_id : INT (FK)
+  * item_id : INT (FK)
+  score_value : DECIMAL
+  rank : INT
+}
+
+' ============================================
+' 关系定义
+' ============================================
+
+' 角色 -> 用户 (1:N)
+role "1" --> "N" user : role_id
+
+' 院系 -> 用户 (1:N)
+department "1" --> "N" user : dept_id
+
+' 运动会 -> 项目 (1:N)
+sports_meet "1" --> "N" sport_item : sports_meet_id
+
+' 项目 -> 队伍 (1:N)
+sport_item "1" --> "N" team : item_id
+
+' 院系 -> 队伍 (1:N)
+department "1" --> "N" team : dept_id
+
+' 项目 -> 报名 (1:N)
+sport_item "1" --> "N" enrollment : item_id
+
+' 队伍 -> 报名 (1:N)
+team "1" --> "N" enrollment : team_id
+
+' 用户(学生) -> 报名 (1:N)
+user "1" --> "N" enrollment : student_id
+
+' 报名 -> 成绩 (1:N)
+enrollment "1" --> "N" score : enrollment_id
+
+' 项目 -> 成绩 (1:N)
+sport_item "1" --> "N" score : item_id
+
+@enduml
