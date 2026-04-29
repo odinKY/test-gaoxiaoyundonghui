@@ -10,10 +10,10 @@ import com.example.sports.repository.RoleRepository;
 import com.example.sports.repository.ScoreRepository;
 import com.example.sports.repository.UserRepository;
 import com.example.sports.service.UserService;
-import com.example.sports.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +41,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private ScoreRepository scoreRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
     public List<UserDTO> getAllUsers() {
         List<User> users = userRepository.findAll();
@@ -64,7 +67,7 @@ public class UserServiceImpl implements UserService {
 
         User user = new User();
         user.setUsername(userDTO.getUsername());
-        user.setPassword(userDTO.getPassword()); // 直接存储明文密码，因为SecurityConfig使用的是NoOpPasswordEncoder
+        user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
         user.setRealName(userDTO.getRealName());
         user.setGender(userDTO.getGender());
         user.setPhone(userDTO.getPhone());
@@ -104,7 +107,7 @@ public class UserServiceImpl implements UserService {
 
         // 更新密码
         if (userDTO.getPassword() != null && !userDTO.getPassword().isEmpty()) {
-            user.setPassword(userDTO.getPassword()); // 直接存储明文密码，因为SecurityConfig使用的是NoOpPasswordEncoder
+            user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
         }
 
         // 更新角色
@@ -151,7 +154,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("用户不存在"));
         
-        user.setPassword(newPassword); // 直接存储明文密码，因为SecurityConfig使用的是NoOpPasswordEncoder
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
 
@@ -250,12 +253,12 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("用户不存在"));
         
         // 验证旧密码是否正确
-        if (!user.getPassword().equals(oldPassword)) {
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
             throw new RuntimeException("旧密码错误");
         }
         
         // 更新密码
-        user.setPassword(newPassword); // 直接存储明文密码，因为SecurityConfig使用的是NoOpPasswordEncoder
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
 }

@@ -10,13 +10,13 @@ import com.example.sports.repository.RoleRepository;
 import com.example.sports.repository.UserRepository;
 import com.example.sports.security.JwtTokenProvider;
 import com.example.sports.service.AuthService;
-import com.example.sports.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /**
@@ -36,6 +36,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public JwtAuthenticationResponse login(LoginRequest request) {
@@ -88,7 +91,7 @@ public class AuthServiceImpl implements AuthService {
         // 创建用户
         User user = new User();
         user.setUsername(request.getUsername());
-        user.setPassword(request.getPassword()); // 直接存储明文密码，因为SecurityConfig使用的是NoOpPasswordEncoder
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRealName(request.getRealName());
         user.setGender(request.getGender());
         user.setPhone(request.getPhone());
