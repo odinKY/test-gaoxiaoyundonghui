@@ -90,11 +90,10 @@ public class TeamServiceImpl implements TeamService {
 
         List<Enrollment> enrollments = enrollmentRepository.findByTeamId(id);
         if (!enrollments.isEmpty()) {
-            throw new RuntimeException("该队伍下有报名记录，无法删除");
+            enrollmentRepository.deleteAll(enrollments);
         }
 
-        team.setStatus(0);
-        teamRepository.save(team);
+        teamRepository.delete(team);
     }
 
     @Override

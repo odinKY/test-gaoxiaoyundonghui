@@ -2,10 +2,14 @@ package com.example.sports.service.impl;
 
 import com.example.sports.dto.UserDTO;
 import com.example.sports.entity.Department;
+import com.example.sports.entity.Enrollment;
+import com.example.sports.entity.RefereeSportsMeet;
 import com.example.sports.entity.Role;
+import com.example.sports.entity.Score;
 import com.example.sports.entity.User;
 import com.example.sports.repository.DepartmentRepository;
 import com.example.sports.repository.EnrollmentRepository;
+import com.example.sports.repository.RefereeSportsMeetRepository;
 import com.example.sports.repository.RoleRepository;
 import com.example.sports.repository.ScoreRepository;
 import com.example.sports.repository.UserRepository;
@@ -40,6 +44,9 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private ScoreRepository scoreRepository;
+
+    @Autowired
+    private RefereeSportsMeetRepository refereeSportsMeetRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -139,12 +146,28 @@ public class UserServiceImpl implements UserService {
         if (!userRepository.existsById(id)) {
             throw new RuntimeException("用户不存在");
         }
-        if (!enrollmentRepository.findByStudentId(id).isEmpty()) {
-            throw new RuntimeException("该用户存在报名记录，无法删除");
+
+        List<RefereeSportsMeet> refereeMeets = refereeSportsMeetRepository.findByUserId(id);
+        if (!refereeMeets.isEmpty()) {
+            refereeSportsMeetRepository.deleteAll(refereeMeets);
         }
-        if (!scoreRepository.findByStudentId(id).isEmpty()) {
-            throw new RuntimeException("该用户存在成绩记录，无法删除");
+
+        List<Enrollment> enrollments = enrollmentRepository.findByStudentId(id);
+        if (!enrollments.isEmpty()) {
+            for (Enrollment enrollment : enrollments) {
+                List<Score> scores = scoreRepository.findByEnrollmentId(enrollment.getId());
+                if (!scores.isEmpty()) {
+                    scoreRepository.deleteAll(scores);
+                }
+            }
+            enrollmentRepository.deleteAll(enrollments);
         }
+
+        List<Score> scores = scoreRepository.findByStudentId(id);
+        if (!scores.isEmpty()) {
+            scoreRepository.deleteAll(scores);
+        }
+
         userRepository.deleteById(id);
     }
 
