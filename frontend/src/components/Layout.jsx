@@ -24,6 +24,7 @@ import People from '@mui/icons-material/People';
 import SportsScore from '@mui/icons-material/SportsScore';
 import Event from '@mui/icons-material/Event';
 import Announcement from '@mui/icons-material/Announcement';
+import SecurityIcon from '@mui/icons-material/Security';
 import Logout from '@mui/icons-material/Logout';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 
@@ -69,6 +70,7 @@ const Layout = ({ children }) => {
         { text: '运动会管理', icon: <Event />, path: '/admin/sports-meets' },
         { text: '项目管理', icon: <SportsScore />, path: '/admin/sport-items' },
         { text: '报名管理', icon: <SportsScore />, path: '/admin/enrollments' },
+        { text: '裁判管理', icon: <SecurityIcon />, path: '/admin/referees' },
         { text: '成绩管理', icon: <SportsScore />, path: '/admin/scores' },
         { text: '公告管理', icon: <Announcement />, path: '/admin/announcements' },
       ];

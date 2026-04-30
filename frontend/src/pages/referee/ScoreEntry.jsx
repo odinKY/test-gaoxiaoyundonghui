@@ -179,8 +179,8 @@ const ScoreEntry = () => {
         remark: score.remark || '',
       });
     } else {
-      setEditingScore(null);
-      setFormData({ enrollmentId: '', scoreValue: '', scoreText: '', rank: 0, stage: 1, remark: '' });
+      const defaultStage = selectedItem?.hasPreliminary === 0 ? 2 : 1;
+      setFormData({ enrollmentId: '', scoreValue: '', scoreText: '', rank: 0, stage: defaultStage, remark: '' });
     }
     setOpenDialog(true);
   };
@@ -375,7 +375,9 @@ const ScoreEntry = () => {
                 >
                   {availableEnrollments.length === 0 ? (
                     <MenuItem value="" disabled>
-                      {formData.stage === 2 ? '无可用报名（需先录入预赛成绩）' : '无可用报名'}
+                      {formData.stage === 2 && selectedItem?.hasPreliminary !== 0
+                        ? '无可用报名（需先录入预赛成绩）'
+                        : '无可用报名'}
                     </MenuItem>
                   ) : (
                     isGroupEvent

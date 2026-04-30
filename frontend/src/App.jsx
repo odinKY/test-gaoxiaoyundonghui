@@ -13,6 +13,7 @@ import SportItemManagement from './pages/admin/SportItemManagement';
 import EnrollmentManagement from './pages/admin/EnrollmentManagement';
 import ScoreManagement from './pages/admin/ScoreManagement';
 import AnnouncementManagement from './pages/admin/AnnouncementManagement';
+import RefereeManagement from './pages/admin/RefereeManagement';
 import RefereeDashboard from './pages/referee/Dashboard';
 import RefereeScoreEntry from './pages/referee/ScoreEntry';
 import StudentDashboard from './pages/student/Dashboard';
@@ -78,6 +79,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
                 <ScoreManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/referees"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                <RefereeManagement />
               </ProtectedRoute>
             }
           />

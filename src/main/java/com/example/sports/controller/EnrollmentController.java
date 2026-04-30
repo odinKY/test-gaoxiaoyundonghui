@@ -34,10 +34,10 @@ public class EnrollmentController {
     }
 
     /**
-     * 获取所有报名（仅管理员）
+     * 获取所有报名（管理员和裁判员）
      */
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'REFEREE')")
     public Result<List<EnrollmentDTO>> getAllEnrollments(
             @RequestParam(required = false) Integer sportsMeetId,
             @RequestParam(required = false) Integer sportItemId) {

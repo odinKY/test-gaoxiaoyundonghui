@@ -26,7 +26,7 @@ const Announcement = () => {
   const loadAnnouncements = async () => {
     setLoading(true);
     try {
-      const result = await api.get('/announcements');
+      const result = await api.get('/announcements/published');
       if (result.data && Array.isArray(result.data)) {
         setAnnouncements(result.data);
         setTotalItems(result.data.length);
