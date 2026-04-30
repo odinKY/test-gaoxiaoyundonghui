@@ -66,7 +66,6 @@ const AnnouncementManagement = () => {
       }
     } catch (err) {
       setError('加载公告列表失败');
-      console.error(err);
     } finally {
       setLoading(false);
     }

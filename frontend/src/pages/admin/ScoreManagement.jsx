@@ -79,7 +79,7 @@ const ScoreManagement = () => {
       setScores(data);
     } catch (err) {
       setError('加载成绩列表失败');
-      console.error('加载成绩失败:', err);
+      // 静默处理异常
     }
   };
 
@@ -107,7 +107,7 @@ const ScoreManagement = () => {
       const response = await api.get('/sport-items');
       setSportItems(extractApiArray(response));
     } catch (err) {
-      console.error('加载项目列表失败', err);
+    // 静默处理加载项目列表失败
     }
   };
 

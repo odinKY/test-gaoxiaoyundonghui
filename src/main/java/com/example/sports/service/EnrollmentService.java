@@ -40,7 +40,7 @@ public interface EnrollmentService {
     EnrollmentDTO auditEnrollment(Integer id, Integer status, String remark);
 
     /**
-     * 取消报名
+     * 取消报名（IDOR 防护：管理员可取消任意，学生只能取消自己的）
      */
-    void cancelEnrollment(Integer id);
+    void cancelEnrollment(Integer id, com.example.sports.entity.User currentUser);
 }

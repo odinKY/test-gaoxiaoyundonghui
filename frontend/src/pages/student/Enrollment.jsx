@@ -79,7 +79,7 @@ const StudentEnrollment = () => {
   const loadEnrollments = async () => {
     setLoading(true);
     try {
-      const result = await api.get(`/enrollments/my?studentId=${user?.userId}`);
+      const result = await api.get('/enrollments/my');
       setEnrollments(result.data && Array.isArray(result.data) ? result.data : []);
     } catch (err) {
       setError('加载报名列表失败');
@@ -93,7 +93,7 @@ const StudentEnrollment = () => {
       const result = await api.get('/sports-meets');
       setSportsMeets(result.data && Array.isArray(result.data) ? result.data : []);
     } catch (err) {
-      console.error('加载运动会列表失败', err);
+      // 静默处理错误
     }
   };
 
@@ -102,7 +102,7 @@ const StudentEnrollment = () => {
       const result = await api.get(`/sport-items/meet/${formData.meetId}`);
       setSportItems(result.data && Array.isArray(result.data) ? result.data : []);
     } catch (err) {
-      console.error('加载项目列表失败', err);
+      // 静默处理错误
     }
   };
 
@@ -111,7 +111,7 @@ const StudentEnrollment = () => {
       const result = await api.get('/teams', { params: { itemId } });
       setTeams(result.data && Array.isArray(result.data) ? result.data : []);
     } catch (err) {
-      console.error('加载队伍列表失败', err);
+      // 静默处理错误
     }
   };
 

@@ -73,7 +73,6 @@ const UserManagement = () => {
       }
     } catch (err) {
       setError('加载用户列表失败');
-      console.error(err);
     } finally {
       setLoading(false);
     }

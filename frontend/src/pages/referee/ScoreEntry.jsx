@@ -107,7 +107,7 @@ const ScoreEntry = () => {
       const approved = extractApiArray(response).filter(e => e.auditStatus === 1);
       setEnrollments(approved);
     } catch (err) {
-      console.error('加载报名列表失败', err);
+      // 静默处理错误
     }
   };
 
@@ -116,7 +116,7 @@ const ScoreEntry = () => {
       const response = await api.get('/teams', { params: { itemId } });
       setTeams(extractApiArray(response));
     } catch (err) {
-      console.error('加载队伍列表失败', err);
+      // 静默处理错误
     }
   };
 
@@ -125,7 +125,7 @@ const ScoreEntry = () => {
       const response = await api.get('/sports-meets');
       setSportsMeets(extractApiArray(response));
     } catch (err) {
-      console.error('加载运动会列表失败', err);
+      // 静默处理错误
     }
   };
 
@@ -138,7 +138,7 @@ const ScoreEntry = () => {
       const result = await api.get(`/sport-items/meet/${meetId}`);
       setSportItems(result.data && Array.isArray(result.data) ? result.data : []);
     } catch (err) {
-      console.error('加载项目列表失败', err);
+      // 静默处理错误
     }
   };
 

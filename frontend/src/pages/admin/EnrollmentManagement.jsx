@@ -54,7 +54,6 @@ const EnrollmentManagement = () => {
       }
     } catch (err) {
       setError('加载报名列表失败');
-      console.error(err);
     } finally {
       setLoading(false);
     }

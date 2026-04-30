@@ -3,6 +3,7 @@ package com.example.sports.controller;
 import com.example.sports.dto.Result;
 import com.example.sports.service.RefereeSportsMeetService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -16,9 +17,10 @@ public class RefereeSportsMeetController {
     private RefereeSportsMeetService refereeSportsMeetService;
 
     /**
-     * 为裁判分配运动会权限
+     * 为裁判分配运动会权限（仅管理员）
      */
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<?> assignSportsMeetToReferee(
             @RequestParam Integer userId,
             @RequestParam Integer sportsMeetId) {
@@ -27,9 +29,10 @@ public class RefereeSportsMeetController {
     }
 
     /**
-     * 移除裁判的运动会权限
+     * 移除裁判的运动会权限（仅管理员）
      */
     @DeleteMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<?> removeSportsMeetFromReferee(
             @RequestParam Integer userId,
             @RequestParam Integer sportsMeetId) {
@@ -38,7 +41,7 @@ public class RefereeSportsMeetController {
     }
 
     /**
-     * 获取裁判管理的运动会列表
+     * 获取裁判管理的运动会列表（管理员或裁判本人）
      */
     @GetMapping("/referee/{userId}")
     public Result<?> getRefereeSportsMeets(@PathVariable Integer userId) {

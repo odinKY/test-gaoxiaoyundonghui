@@ -51,14 +51,14 @@ public interface ScoreService {
     void calculateRanking(Integer itemId, Integer stage);
 
     /**
-     * 获取当前学生的成绩
-     */
-    List<ScoreDTO> getStudentScores();
-
-    /**
      * 删除成绩
      */
     void deleteScore(Integer id);
 
     Score getScoreById(Integer id);
+
+    /**
+     * 获取当前登录学生的成绩
+     */
+    List<ScoreDTO> getStudentScores();
 }

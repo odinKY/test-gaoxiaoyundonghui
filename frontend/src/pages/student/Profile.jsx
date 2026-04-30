@@ -90,7 +90,6 @@ const Profile = () => {
       }
     } catch (err) {
       setError('个人信息修改失败');
-      console.error(err);
     } finally {
       setSaving(false);
     }
@@ -135,7 +134,7 @@ const Profile = () => {
       }
     } catch (err) {
       setError('密码修改失败');
-      console.error(err);
+      // 静默处理错误
     } finally {
       setSaving(false);
     }

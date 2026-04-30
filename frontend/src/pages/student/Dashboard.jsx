@@ -21,7 +21,7 @@ const StudentDashboard = () => {
     const loadStats = async () => {
       if (!user?.userId) return;
       try {
-        const response = await api.get(`/enrollments/my?studentId=${user.userId}`);
+        const response = await api.get('/enrollments/my');
         const enrollments = extractApiArray(response);
         const approved = enrollments.filter(e => e.status === 1);
         const completed = approved.filter(e => e.hasScore === true).length;
@@ -32,7 +32,7 @@ const StudentDashboard = () => {
           { title: '待完成项目', value: pending, color: 'warning' },
         ]);
       } catch (err) {
-        console.error('加载统计数据失败', err);
+        // 静默处理错误
       }
     };
     loadStats();

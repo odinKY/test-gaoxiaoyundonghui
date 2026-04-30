@@ -28,11 +28,8 @@ const Login = () => {
 
     try {
       const result = await auth.login(username, password);
-      console.log('登录响应:', result);
       const loginData = result.data;
-      console.log('登录数据:', loginData);
       const roleCode = loginData.roleCode;
-      console.log('角色编码:', roleCode);
       
       if (roleCode === 'ROLE_ADMIN') {
         navigate('/admin/dashboard', { replace: true });
@@ -41,23 +38,9 @@ const Login = () => {
       } else if (roleCode === 'ROLE_STUDENT') {
         navigate('/student/dashboard', { replace: true });
       } else {
-        console.warn('未知角色编码:', roleCode, '，尝试从localStorage读取');
-        const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-        const storedRole = storedUser.roleCode;
-        if (storedRole === 'ROLE_ADMIN') {
-          navigate('/admin/dashboard', { replace: true });
-        } else if (storedRole === 'ROLE_REFEREE') {
-          navigate('/referee/dashboard', { replace: true });
-        } else if (storedRole === 'ROLE_STUDENT') {
-          navigate('/student/dashboard', { replace: true });
-        } else {
-          navigate('/');
-        }
+        navigate('/');
       }
     } catch (err) {
-      console.error('登录错误:', err);
-      console.error('错误响应:', err.response);
-      console.error('错误数据:', err.response?.data);
       setError(err.response?.data?.message || err.message || '登录失败，请检查用户名和密码');
     } finally {
       setLoading(false);
@@ -136,19 +119,6 @@ const Login = () => {
             </Button>
           </form>
 
-          {/* 测试账号提示 */}
-          <Box sx={{ mt: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
-            <Typography variant="caption" color="text.secondary">
-              <strong>测试账号：</strong>
-              <br />
-              管理员：admin / admin123
-              <br />
-              学生：student / student123
-              <br />
-              裁判员：referee / referee123
-            </Typography>
-          </Box>
-          
           {/* 注册链接 */}
           <Box sx={{ mt: 2, textAlign: 'center' }}>
             <Typography variant="body2">

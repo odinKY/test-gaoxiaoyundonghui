@@ -91,7 +91,7 @@ const SportItemManagement = () => {
         setSportsMeets([]);
       }
     } catch (err) {
-      console.error('加载运动会列表失败', err);
+      // 静默处理加载运动会列表失败
     }
   };
 

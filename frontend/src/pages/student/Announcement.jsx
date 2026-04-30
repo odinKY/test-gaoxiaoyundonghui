@@ -38,7 +38,7 @@ const Announcement = () => {
       }
     } catch (err) {
       setError('加载公告列表失败');
-      console.error(err);
+      // 静默处理错误
     } finally {
       setLoading(false);
     }

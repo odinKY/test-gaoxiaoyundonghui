@@ -4,6 +4,7 @@ import com.example.sports.dto.Result;
 import com.example.sports.dto.UserDTO;
 import com.example.sports.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,63 +20,70 @@ public class UserController {
     private UserService userService;
 
     /**
-     * 获取所有用户
+     * 获取所有用户（仅管理员）
      */
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<List<UserDTO>> getAllUsers() {
         List<UserDTO> users = userService.getAllUsers();
         return Result.success(users);
     }
 
     /**
-     * 根据 ID 获取用户
+     * 根据 ID 获取用户（仅管理员）
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<UserDTO> getUserById(@PathVariable Integer id) {
         UserDTO user = userService.getUserById(id);
         return Result.success(user);
     }
 
     /**
-     * 创建用户
+     * 创建用户（仅管理员）
      */
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<UserDTO> createUser(@RequestBody UserDTO userDTO) {
         UserDTO created = userService.createUser(userDTO);
         return Result.success("创建成功", created);
     }
 
     /**
-     * 更新用户
+     * 更新用户（仅管理员）
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<UserDTO> updateUser(@PathVariable Integer id, @RequestBody UserDTO userDTO) {
         UserDTO updated = userService.updateUser(id, userDTO);
         return Result.success("更新成功", updated);
     }
 
     /**
-     * 删除用户
+     * 删除用户（仅管理员）
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<Void> deleteUser(@PathVariable Integer id) {
         userService.deleteUser(id);
         return Result.success("删除成功", null);
     }
 
     /**
-     * 重置密码
+     * 重置密码（仅管理员）
      */
     @PutMapping("/{id}/password")
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<Void> resetPassword(@PathVariable Integer id, @RequestBody String newPassword) {
         userService.resetPassword(id, newPassword);
         return Result.success("密码重置成功", null);
     }
 
     /**
-     * 搜索用户
+     * 搜索用户（仅管理员）
      */
     @GetMapping("/search")
+    @PreAuthorize("hasRole('ADMIN')")
     public Result<List<UserDTO>> searchUsers(@RequestParam String keyword) {
         List<UserDTO> users = userService.searchUsers(keyword);
         return Result.success(users);

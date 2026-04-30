@@ -6,6 +6,7 @@ import com.example.sports.entity.Score;
 import com.example.sports.entity.SportItem;
 import com.example.sports.entity.Team;
 import com.example.sports.entity.User;
+import com.example.sports.exception.BusinessException;
 import com.example.sports.repository.EnrollmentRepository;
 import com.example.sports.repository.ScoreRepository;
 import com.example.sports.repository.SportItemRepository;
@@ -170,9 +171,15 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     @Override
     @Transactional
-    public void cancelEnrollment(Integer id) {
+    public void cancelEnrollment(Integer id, User currentUser) {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("报名记录不存在"));
+
+        // IDOR 防护：学生只能取消自己的报名
+        boolean isAdmin = currentUser.getRole() != null && "ROLE_ADMIN".equals(currentUser.getRole().getRoleCode());
+        if (!isAdmin && !enrollment.getStudent().getId().equals(currentUser.getId())) {
+            throw new BusinessException("无权限取消该报名");
+        }
 
         List<Score> scores = scoreRepository.findByEnrollmentId(id);
         if (!scores.isEmpty()) {
