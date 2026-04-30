@@ -116,7 +116,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     @Override
     public List<EnrollmentDTO> getAllEnrollments() {
-        List<Enrollment> enrollments = enrollmentRepository.findAll();
+        List<Enrollment> enrollments = enrollmentRepository.findAllActiveEnrollments();
         return enrollments.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -124,23 +124,20 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public List<EnrollmentDTO> getAllEnrollments(Integer sportsMeetId, Integer sportItemId) {
         List<Enrollment> enrollments;
         if (sportItemId != null) {
-            // 按项目筛选（同时指定运动会时也校验一致性）
             SportItem item = sportItemRepository.findById(sportItemId).orElse(null);
             if (item == null || (sportsMeetId != null && !item.getSportsMeet().getId().equals(sportsMeetId))) {
                 return new ArrayList<>();
             }
-            enrollments = enrollmentRepository.findBySportItemId(sportItemId);
+            enrollments = enrollmentRepository.findBySportItemIdAndStatus(sportItemId, 1);
         } else if (sportsMeetId != null) {
-            // 只按运动会筛选
             List<SportItem> items = sportItemRepository.findBySportsMeetId(sportsMeetId);
             List<Integer> itemIds = items.stream().map(SportItem::getId).collect(Collectors.toList());
             if (itemIds.isEmpty()) {
                 return new ArrayList<>();
             }
-            enrollments = enrollmentRepository.findBySportItemIdIn(itemIds);
+            enrollments = enrollmentRepository.findBySportItemIdInAndStatus(itemIds, 1);
         } else {
-            // 无筛选条件
-            enrollments = enrollmentRepository.findAll();
+            enrollments = enrollmentRepository.findAllActiveEnrollments();
         }
         return enrollments.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
@@ -177,20 +174,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("报名记录不存在"));
 
-        // 检查是否有相关的成绩记录
         List<Score> scores = scoreRepository.findByEnrollmentId(id);
         if (!scores.isEmpty()) {
             throw new RuntimeException("请先删除相关的成绩记录");
         }
 
-        // 已拒绝的报名可以硬删除
-        if (enrollment.getAuditStatus() == 2) {
-            enrollmentRepository.delete(enrollment);
-        } else {
-            // 其他状态的报名只是取消（软删除）
-            enrollment.setStatus(0);
-            enrollmentRepository.save(enrollment);
-        }
+        enrollmentRepository.delete(enrollment);
     }
 
     /**

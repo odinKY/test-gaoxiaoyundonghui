@@ -1,9 +1,11 @@
 package com.example.sports.service.impl;
 
 import com.example.sports.entity.Enrollment;
+import com.example.sports.entity.Score;
 import com.example.sports.entity.SportItem;
 import com.example.sports.entity.Team;
 import com.example.sports.repository.EnrollmentRepository;
+import com.example.sports.repository.ScoreRepository;
 import com.example.sports.repository.SportItemRepository;
 import com.example.sports.repository.TeamRepository;
 import com.example.sports.service.SportItemService;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 运动项目服务实现类
@@ -27,6 +30,9 @@ public class SportItemServiceImpl implements SportItemService {
 
     @Autowired
     private TeamRepository teamRepository;
+
+    @Autowired
+    private ScoreRepository scoreRepository;
 
     @Override
     public List<SportItem> getAllItems() {
@@ -83,19 +89,25 @@ public class SportItemServiceImpl implements SportItemService {
             throw new RuntimeException("项目不存在");
         }
 
-        // 检查是否有相关的报名记录
         List<Enrollment> enrollments = enrollmentRepository.findBySportItemId(id);
         if (!enrollments.isEmpty()) {
-            throw new RuntimeException("请先删除全部相关报名信息");
+            List<Integer> enrollmentIds = enrollments.stream()
+                    .map(Enrollment::getId)
+                    .collect(Collectors.toList());
+
+            List<Score> scores = scoreRepository.findByEnrollmentIdIn(enrollmentIds);
+            if (!scores.isEmpty()) {
+                scoreRepository.deleteAll(scores);
+            }
+
+            enrollmentRepository.deleteAll(enrollments);
         }
 
-        // 删除相关的队伍记录
         List<Team> teams = teamRepository.findBySportItemId(id);
         if (!teams.isEmpty()) {
             teamRepository.deleteAll(teams);
         }
 
-        // 再删除项目
         sportItemRepository.deleteById(id);
     }
 }

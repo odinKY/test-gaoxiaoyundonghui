@@ -27,4 +27,14 @@ public interface RefereeSportsMeetRepository extends JpaRepository<RefereeSports
      * 根据裁判ID和运动会ID删除关联
      */
     void deleteByUserIdAndSportsMeetId(Integer userId, Integer sportsMeetId);
+
+    /**
+     * 根据运动会ID查询裁判关联
+     */
+    List<RefereeSportsMeet> findBySportsMeetId(Integer sportsMeetId);
+
+    /**
+     * 根据运动会ID删除裁判关联
+     */
+    void deleteBySportsMeetId(Integer sportsMeetId);
 }

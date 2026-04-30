@@ -71,4 +71,13 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Integer>
 
     @Query("SELECT e FROM Enrollment e JOIN FETCH e.student s JOIN FETCH e.sportItem si LEFT JOIN FETCH e.team t WHERE e.sportItem.id = :itemId")
     List<Enrollment> findWithTeamByItemId(@Param("itemId") Integer itemId);
+
+    List<Enrollment> findByStatus(Integer status);
+
+    @Query("SELECT e FROM Enrollment e JOIN FETCH e.student s JOIN FETCH e.sportItem si LEFT JOIN FETCH e.team t WHERE e.status = 1")
+    List<Enrollment> findAllActiveEnrollments();
+
+    List<Enrollment> findBySportItemIdAndStatus(Integer sportItemId, Integer status);
+
+    List<Enrollment> findBySportItemIdInAndStatus(List<Integer> sportItemIds, Integer status);
 }

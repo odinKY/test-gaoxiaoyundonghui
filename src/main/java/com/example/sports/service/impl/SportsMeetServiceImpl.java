@@ -1,8 +1,12 @@
 package com.example.sports.service.impl;
 
+import com.example.sports.entity.RefereeSportsMeet;
+import com.example.sports.entity.SportItem;
 import com.example.sports.entity.SportsMeet;
+import com.example.sports.repository.RefereeSportsMeetRepository;
 import com.example.sports.repository.SportItemRepository;
 import com.example.sports.repository.SportsMeetRepository;
+import com.example.sports.service.SportItemService;
 import com.example.sports.service.SportsMeetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,6 +25,12 @@ public class SportsMeetServiceImpl implements SportsMeetService {
 
     @Autowired
     private SportItemRepository sportItemRepository;
+
+    @Autowired
+    private RefereeSportsMeetRepository refereeSportsMeetRepository;
+
+    @Autowired
+    private SportItemService sportItemService;
 
     @Override
     public List<SportsMeet> getAllMeets() {
@@ -62,9 +72,17 @@ public class SportsMeetServiceImpl implements SportsMeetService {
         if (!sportsMeetRepository.existsById(id)) {
             throw new RuntimeException("运动会不存在");
         }
-        if (!sportItemRepository.findBySportsMeetId(id).isEmpty()) {
-            throw new RuntimeException("该运动会下存在运动项目，无法删除");
+
+        List<RefereeSportsMeet> refereeMeets = refereeSportsMeetRepository.findBySportsMeetId(id);
+        if (!refereeMeets.isEmpty()) {
+            refereeSportsMeetRepository.deleteAll(refereeMeets);
         }
+
+        List<SportItem> sportItems = sportItemRepository.findBySportsMeetId(id);
+        for (SportItem item : sportItems) {
+            sportItemService.deleteItem(item.getId());
+        }
+
         sportsMeetRepository.deleteById(id);
     }
 
