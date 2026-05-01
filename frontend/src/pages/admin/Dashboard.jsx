@@ -1,4 +1,3 @@
-import React from 'react';
 import { Typography, Grid, Paper } from '@mui/material';
 import Layout from '../../components/Layout';
 

@@ -58,15 +58,12 @@ const SportItemManagement = () => {
     status: 1,
   });
 
-  const token = localStorage.getItem('token');
-
   useEffect(() => {
     loadItems();
     loadSportsMeets();
   }, []);
 
   const loadItems = async () => {
-    setLoading(true);
     try {
       const result = await api.get('/sport-items');
       if (result.data && Array.isArray(result.data)) {
@@ -76,9 +73,6 @@ const SportItemManagement = () => {
       }
     } catch (err) {
       setError('加载项目列表失败');
-      console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 

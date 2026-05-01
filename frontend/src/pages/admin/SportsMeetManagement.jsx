@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -55,12 +55,8 @@ const SportsMeetManagement = () => {
   }, []);
 
   const loadMeets = async () => {
-    setLoading(true);
     try {
       const result = await api.get('/sports-meets');
-      // api 拦截器已经返回了 response.data
-      // 后端返回的是 Result 对象 { code, message, data }
-      // data 才是运动会列表数组
       if (result.data && Array.isArray(result.data)) {
         setMeets(result.data);
       } else {
@@ -68,8 +64,6 @@ const SportsMeetManagement = () => {
       }
     } catch (err) {
       setError('加载运动会列表失败');
-    } finally {
-      setLoading(false);
     }
   };
 

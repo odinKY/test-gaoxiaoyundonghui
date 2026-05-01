@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -75,7 +75,7 @@ const ScoreEntry = () => {
 
   useEffect(() => {
     if (filters.sportItemId && isGroupEvent) {
-      loadTeams(filters.sportItemId);
+      // load teams if needed for group events
     }
   }, [filters.sportItemId]);
 
@@ -106,15 +106,6 @@ const ScoreEntry = () => {
       const response = await api.get('/enrollments', { params });
       const approved = extractApiArray(response).filter(e => e.auditStatus === 1);
       setEnrollments(approved);
-    } catch (err) {
-      // 静默处理错误
-    }
-  };
-
-  const loadTeams = async (itemId) => {
-    try {
-      const response = await api.get('/teams', { params: { itemId } });
-      setTeams(extractApiArray(response));
     } catch (err) {
       // 静默处理错误
     }

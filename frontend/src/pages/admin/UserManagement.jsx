@@ -52,20 +52,13 @@ const UserManagement = () => {
     status: 1,
   });
 
-  const token = localStorage.getItem('token');
-
-  // 加载用户列表
   useEffect(() => {
     loadUsers();
   }, []);
 
   const loadUsers = async () => {
-    setLoading(true);
     try {
       const result = await api.get('/users');
-      // api 拦截器已经返回了 response.data
-      // 后端返回的是 Result 对象 { code, message, data }
-      // data 才是用户列表数组
       if (result.data && Array.isArray(result.data)) {
         setUsers(result.data);
       } else {
@@ -73,8 +66,6 @@ const UserManagement = () => {
       }
     } catch (err) {
       setError('加载用户列表失败');
-    } finally {
-      setLoading(false);
     }
   };
 

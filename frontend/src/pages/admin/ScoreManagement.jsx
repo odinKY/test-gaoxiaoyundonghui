@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -65,21 +65,14 @@ const ScoreManagement = () => {
 
   const loadScores = async () => {
     try {
-      // 构建搜索参数
       const params = {};
       if (searchKeyword) params.keyword = searchKeyword;
-      
-      console.log('搜索参数:', params);
-      console.log('开始请求成绩列表');
+
       const response = await api.get('/scores', { params });
-      console.log('API响应:', response);
       const data = extractApiArray(response);
-      console.log('提取的数据:', data);
-      console.log('更新成绩列表，数量:', data.length);
       setScores(data);
     } catch (err) {
       setError('加载成绩列表失败');
-      // 静默处理异常
     }
   };
 
