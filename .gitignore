@@ -35,4 +35,7 @@ build/
 ### CodeBuddy ###
 .codebuddy/
 
+### trae ###
+.trae/
+
 

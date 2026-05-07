@@ -253,7 +253,8 @@ const ScoreManagement = () => {
                 <TableCell>项目</TableCell>
                 <TableCell>阶段</TableCell>
                 <TableCell>成绩</TableCell>
-                <TableCell>排名</TableCell>
+                <TableCell>个人排名</TableCell>
+                <TableCell>团队排名</TableCell>
                 <TableCell>备注</TableCell>
                 <TableCell>操作</TableCell>
               </TableRow>
@@ -285,7 +286,17 @@ const ScoreManagement = () => {
                           color={getRankColor(score.rank)}
                           size="small"
                         />
-                      )}
+                      ) || '-'}
+                    </TableCell>
+                    <TableCell>
+                      {score.teamRank ? (
+                        <Chip
+                          label={`第${score.teamRank}名`}
+                          color="secondary"
+                          size="small"
+                          variant="outlined"
+                        />
+                      ) : '-'}
                     </TableCell>
                     <TableCell>{score.remark || '-'}</TableCell>
                     <TableCell>

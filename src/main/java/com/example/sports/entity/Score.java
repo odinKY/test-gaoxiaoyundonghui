@@ -36,7 +36,10 @@ public class Score {
     private String scoreText; // 成绩文本（如："11.23 秒"）
 
     @Column(name = "ranking")
-    private Integer rank; // 排名
+    private Integer rank; // 个人排名
+
+    @Column(name = "team_rank")
+    private Integer teamRank; // 团队排名（团体项目）
 
     @Column(name = "stage", nullable = false)
     private Integer stage; // 1:预赛 2:决赛

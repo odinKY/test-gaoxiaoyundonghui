@@ -21,6 +21,7 @@ const Profile = () => {
     phone: '',
     email: '',
     studentId: '',
+    deptName: '',
   });
   
   const [passwordData, setPasswordData] = useState({
@@ -46,6 +47,7 @@ const Profile = () => {
           phone: result.data.phone || '',
           email: result.data.email || '',
           studentId: result.data.studentId || '',
+          deptName: result.data.deptName || '未分配',
         });
       }
     } catch (err) {
@@ -234,6 +236,15 @@ const Profile = () => {
                   onChange={handleChange}
                   margin="normal"
                   required
+                />
+                
+                <TextField
+                  fullWidth
+                  label="所属院系"
+                  value={formData.deptName}
+                  margin="normal"
+                  disabled
+                  InputProps={{ readOnly: true }}
                 />
                 
                 <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>

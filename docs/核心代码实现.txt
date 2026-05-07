@@ -1,0 +1,429 @@
+================================================================================
+                        核心代码实现
+================================================================================
+
+一、后端核心实现
+================================================================================
+
+1.1 安全配置 SecurityConfig
+--------------------------------------------------------------------------------
+位置：src/main/java/com/example/sports/config/SecurityConfig.java
+
+主要功能：
+- 配置安全过滤链
+- 禁用CSRF（使用JWT）
+- 配置CORS跨域
+- 配置接口授权规则
+- 添加JWT认证过滤器
+
+关键代码段：
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/referee/**").hasRole("REFEREE")
+                .requestMatchers("/api/student/**").hasRole("STUDENT")
+                .anyRequest().authenticated()
+            )
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+
+1.2 JWT Token提供者 JwtTokenProvider
+--------------------------------------------------------------------------------
+位置：src/main/java/com/example/sports/security/JwtTokenProvider.java
+
+主要功能：
+- 生成JWT Token
+- 验证Token有效性
+- 从Token提取用户信息
+- Token过期检查
+
+关键代码段：
+
+    public String generateToken(UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        return createToken(claims, userDetails.getUsername());
+    }
+
+    private String createToken(Map<String, Object> claims, String subject) {
+        Date now = new Date();
+        Date expirationDate = new Date(now.getTime() + jwtExpiration);
+        return Jwts.builder()
+            .setClaims(claims)
+            .setSubject(subject)
+            .setIssuedAt(now)
+            .setExpiration(expirationDate)
+            .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+            .compact();
+    }
+
+    public Boolean validateToken(String token, UserDetails userDetails) {
+        final String username = getUsernameFromToken(token);
+        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    }
+
+
+1.3 JWT认证过滤器 JwtAuthenticationFilter
+--------------------------------------------------------------------------------
+位置：src/main/java/com/example/sports/security/JwtAuthenticationFilter.java
+
+主要功能：
+- 拦截每个请求
+- 从请求头提取JWT Token
+- 验证Token并设置SecurityContext
+
+关键代码段：
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+            HttpServletResponse response, FilterChain filterChain) {
+        try {
+            String jwt = getJwtFromRequest(request);
+            if (StringUtils.hasText(jwt)) {
+                String username = tokenProvider.getUsernameFromToken(jwt);
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                if (tokenProvider.validateToken(jwt, userDetails)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                            userDetails, null, userDetails.getAuthorities());
+                    authentication.setDetails(
+                        new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
+            }
+        } catch (Exception ex) {
+            logger.error("无法设置用户认证信息", ex);
+        }
+        filterChain.doFilter(request, response);
+    }
+
+    private String getJwtFromRequest(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
+        }
+        return null;
+    }
+
+
+1.4 用户认证服务 CustomUserDetailsService
+--------------------------------------------------------------------------------
+位置：src/main/java/com/example/sports/security/CustomUserDetailsService.java
+
+主要功能：
+- 实现UserDetailsService接口
+- 根据用户名加载用户信息
+- 构建UserDetails对象（含角色权限）
+
+关键代码段：
+
+    @Override
+    @Transactional
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new UsernameNotFoundException("用户不存在：" + username));
+        return new org.springframework.security.core.userdetails.User(
+            user.getUsername(),
+            user.getPassword(),
+            user.getStatus() == 1,
+            true, true, true,
+            Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getRoleCode()))
+        );
+    }
+
+
+1.5 认证控制器 AuthController
+--------------------------------------------------------------------------------
+位置：src/main/java/com/example/sports/controller/AuthController.java
+
+主要接口：
+
+    @PostMapping("/login")
+    public Result<JwtAuthenticationResponse> login(@RequestBody LoginRequest request) {
+        JwtAuthenticationResponse response = authService.login(request);
+        return Result.success("登录成功", response);
+    }
+
+    @PostMapping("/register")
+    public Result<UserDTO> register(@RequestBody RegisterRequest request) {
+        UserDTO user = authService.register(request);
+        return Result.success("注册成功", user);
+    }
+
+    @GetMapping("/info")
+    public Result<UserDTO> getCurrentUser() {
+        UserDTO user = authService.getCurrentUser();
+        return Result.success(user);
+    }
+
+
+1.6 认证服务 AuthServiceImpl
+--------------------------------------------------------------------------------
+位置：src/main/java/com/example/sports/service/impl/AuthServiceImpl.java
+
+主要功能：
+- 用户登录验证
+- JWT Token生成
+- 用户注册
+
+关键代码段：
+
+    @Override
+    public JwtAuthenticationResponse login(LoginRequest request) {
+        Authentication authentication = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(
+                request.getUsername(),
+                request.getPassword()
+            )
+        );
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String token = jwtTokenProvider.generateToken(userDetails);
+        User user = userRepository.findByUsername(request.getUsername()).orElseThrow(
+            () -> new RuntimeException("用户不存在")
+        );
+        return new JwtAuthenticationResponse(
+            token,
+            user.getUsername(),
+            user.getId(),
+            user.getRole().getRoleCode(),
+            user.getRole().getRoleName()
+        );
+    }
+
+
+二、前端核心实现
+================================================================================
+
+2.1 认证服务 authService.js
+--------------------------------------------------------------------------------
+位置：frontend/src/services/authService.js
+
+主要功能：
+- 用户登录
+- Token存储
+- 用户信息获取
+
+关键代码段：
+
+    async login(username, password) {
+        const result = await api.post('/auth/login', { username, password });
+        if (result.code === 200 && result.data) {
+            const loginData = result.data;
+            localStorage.setItem('token', loginData.token);
+            localStorage.setItem('user', JSON.stringify(loginData));
+        }
+        return result;
+    }
+
+    logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+    }
+
+    getToken() {
+        return localStorage.getItem('token');
+    }
+
+    isAuthenticated() {
+        return !!this.getToken();
+    }
+
+
+2.2 认证上下文 AuthContext.jsx
+--------------------------------------------------------------------------------
+位置：frontend/src/context/AuthContext.jsx
+
+主要功能：
+- 全局认证状态管理
+- 用户信息共享
+
+关键代码段：
+
+    const AuthContext = createContext();
+    const authService = new AuthService();
+
+    export const AuthProvider = ({ children }) => {
+        const [user, setUser] = useState(null);
+        const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+        useEffect(() => {
+            const userData = authService.getCurrentUser();
+            if (userData) {
+                setUser(userData);
+                setIsAuthenticated(true);
+            }
+        }, []);
+
+        const login = async (username, password) => {
+            const result = await authService.login(username, password);
+            if (result.code === 200) {
+                setUser(authService.getCurrentUser());
+                setIsAuthenticated(true);
+            }
+            return result;
+        };
+
+        const logout = () => {
+            authService.logout();
+            setUser(null);
+            setIsAuthenticated(false);
+        };
+
+        return (
+            <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
+                {children}
+            </AuthContext.Provider>
+        );
+    };
+
+
+2.3 路由守卫 ProtectedRoute.jsx
+--------------------------------------------------------------------------------
+位置：frontend/src/components/ProtectedRoute.jsx
+
+主要功能：
+- 检查用户认证状态
+- 验证用户角色
+- 重定向未授权用户
+
+关键代码段：
+
+    const ProtectedRoute = ({ children, allowedRoles }) => {
+        const { user, isAuthenticated } = useAuth();
+        const location = useLocation();
+
+        if (!isAuthenticated) {
+            return <Navigate to="/login" state={{ from: location }} replace />;
+        }
+
+        if (allowedRoles && !allowedRoles.includes(user?.roleCode)) {
+            return <Navigate to="/unauthorized" replace />;
+        }
+
+        return children;
+    };
+
+
+三、数据流完整流程
+================================================================================
+
+3.1 用户登录流程
+--------------------------------------------------------------------------------
+
+    前端                          后端                           数据库
+      │                             │                              │
+      │  POST /api/auth/login      │                              │
+      │  {username, password}      │                              │
+      │────────────────────────────▶│                              │
+      │                             │                              │
+      │                    AuthenticationManager                  │
+      │                    ┌─────────────────────┐               │
+      │                    │ 验证用户名密码       │               │
+      │                    └──────────┬──────────┘               │
+      │                               │                            │
+      │                    ┌──────────▼──────────┐               │
+      │                    │ UserDetailsService   │──────────────▶│
+      │                    │ 加载用户信息          │  查询用户     │
+      │                    └──────────┬──────────┘◀──────────────│
+      │                               │              用户+角色     │
+      │                    ┌──────────▼──────────┐               │
+      │                    │ SecurityContext设置   │               │
+      │                    └──────────┬──────────┘               │
+      │                               │                            │
+      │                    ┌──────────▼──────────┐               │
+      │                    │ JwtTokenProvider     │               │
+      │                    │ 生成JWT Token        │               │
+      │                    └──────────┬──────────┘               │
+      │                               │                            │
+      │  Response: Token + UserInfo   │                            │
+      │◀─────────────────────────────│                            │
+      │                             │                              │
+      │  localStorage.setItem('token', token)                       │
+      │  localStorage.setItem('user', user)                        │
+
+
+3.2 后续请求认证流程
+--------------------------------------------------------------------------------
+
+    前端                          后端
+      │                             │
+      │  GET /api/something         │
+      │  Authorization: Bearer xxx  │
+      │────────────────────────────▶│
+      │                             │
+      │                    ┌─────────────────────┐
+      │                    │ JwtAuthentication   │
+      │                    │ Filter              │
+      │                    │ 拦截请求             │
+      │                    └──────────┬──────────┘
+      │                               │
+      │                    ┌──────────▼──────────┐
+      │                    │ 解析Token             │
+      │                    │ 提取用户名            │
+      │                    └──────────┬──────────┘
+      │                               │
+      │                    ┌──────────▼──────────┐
+      │                    │ 验证Token有效性      │
+      │                    │ 检查是否过期         │
+      │                    └──────────┬──────────┘
+      │                               │
+      │                    ┌──────────▼──────────┐
+      │                    │ SecurityContext     │
+      │                    │ 设置认证信息         │
+      │                    └──────────┬──────────┘
+      │                               │
+      │                    ┌──────────▼──────────┐
+      │                    │ @PreAuthorize       │
+      │                    │ 权限校验             │
+      │                    └──────────┬──────────┘
+      │                               │
+      │  Response: 数据               │
+      │◀─────────────────────────────│
+
+
+四、关键配置项
+================================================================================
+
+4.1 application.properties
+--------------------------------------------------------------------------------
+# 数据库配置
+spring.datasource.url=jdbc:mysql://localhost:3306/university_sports_system
+spring.datasource.username=root
+spring.datasource.password=your_password
+
+# JPA配置
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+# JWT配置
+app.jwt.secret=your_base64_encoded_secret_key_here
+app.jwt.expiration=86400000
+
+# 服务器端口
+server.port=8080
+
+
+4.2 数据库角色初始化
+--------------------------------------------------------------------------------
+系统启动时自动插入三种角色：
+
+| role_name | role_code | description |
+|-----------|-----------|-------------|
+| Administrator | ROLE_ADMIN | System administrator |
+| Student | ROLE_STUDENT | Regular student |
+| Referee | ROLE_REFEREE | Score entry referee |
+
+
+================================================================================

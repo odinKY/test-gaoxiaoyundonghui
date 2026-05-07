@@ -22,7 +22,6 @@ import {
   Chip,
   Alert,
   Stack,
-  TextField,
 } from '@mui/material';
 import GroupsIcon from '@mui/icons-material/Groups';
 import Layout from '../../components/Layout';
@@ -37,7 +36,6 @@ const StudentEnrollment = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openDialog, setOpenDialog] = useState(false);
-  const [openTeamDialog, setOpenTeamDialog] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const { user } = useAuth();
@@ -48,8 +46,6 @@ const StudentEnrollment = () => {
     itemId: '',
     teamId: '',
   });
-  const [newTeamName, setNewTeamName] = useState('');
-
   const selectedItem = sportItems.find(item => item.id === Number(formData.itemId));
   const isGroupEvent = selectedItem?.itemType === 2;
 
@@ -127,27 +123,6 @@ const StudentEnrollment = () => {
   };
 
   const handleCloseDialog = () => setOpenDialog(false);
-
-  const handleCreateTeam = async () => {
-    if (!newTeamName.trim()) {
-      setError('请输入队伍名称');
-      return;
-    }
-    try {
-      await api.post('/teams', {
-        teamName: newTeamName.trim(),
-        itemId: formData.itemId,
-        deptId: null,
-      });
-      setSuccess('队伍创建成功');
-      setNewTeamName('');
-      setOpenTeamDialog(false);
-      loadTeams(formData.itemId);
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (err) {
-      setError(err.response?.data?.message || '创建队伍失败');
-    }
-  };
 
   const handleSubmit = async () => {
     setError('');
@@ -273,21 +248,16 @@ const StudentEnrollment = () => {
               </FormControl>
 
               {isGroupEvent && (
-                <>
-                  <FormControl fullWidth required>
-                    <InputLabel>选择队伍</InputLabel>
-                    <Select value={formData.teamId} label="选择队伍" onChange={(e) => setFormData({ ...formData, teamId: e.target.value })}>
-                      {teams.map((team) => (
-                        <MenuItem key={team.id} value={team.id}>
-                          {team.teamName} ({team.memberCount || 0}人)
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  <Button variant="outlined" size="small" onClick={() => setOpenTeamDialog(true)} startIcon={<GroupsIcon />}>
-                    创建新队伍
-                  </Button>
-                </>
+                <FormControl fullWidth required>
+                  <InputLabel>选择队伍</InputLabel>
+                  <Select value={formData.teamId} label="选择队伍" onChange={(e) => setFormData({ ...formData, teamId: e.target.value })}>
+                    {teams.map((team) => (
+                      <MenuItem key={team.id} value={team.id}>
+                        {team.teamName} ({team.memberCount || 0}人)
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               )}
             </Stack>
           </DialogContent>
@@ -297,23 +267,6 @@ const StudentEnrollment = () => {
           </DialogActions>
         </Dialog>
 
-        <Dialog open={openTeamDialog} onClose={() => setOpenTeamDialog(false)} maxWidth="xs" fullWidth>
-          <DialogTitle>创建新队伍</DialogTitle>
-          <DialogContent>
-            <TextField
-              label="队伍名称"
-              value={newTeamName}
-              onChange={(e) => setNewTeamName(e.target.value)}
-              fullWidth sx={{ mt: 2 }}
-              placeholder="请输入队伍名称"
-              autoFocus
-            />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenTeamDialog(false)}>取消</Button>
-            <Button onClick={handleCreateTeam} variant="contained">创建</Button>
-          </DialogActions>
-        </Dialog>
       </Box>
     </Layout>
   );

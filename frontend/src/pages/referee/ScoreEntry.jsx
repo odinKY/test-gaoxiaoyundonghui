@@ -278,7 +278,8 @@ const ScoreEntry = () => {
                 <TableCell>项目</TableCell>
                 <TableCell>阶段</TableCell>
                 <TableCell>成绩</TableCell>
-                <TableCell>排名</TableCell>
+                <TableCell>个人排名</TableCell>
+                <TableCell>团队排名</TableCell>
                 <TableCell>备注</TableCell>
                 <TableCell>操作</TableCell>
               </TableRow>
@@ -308,6 +309,7 @@ const ScoreEntry = () => {
                     </Typography>
                   </TableCell>
                   <TableCell>{score.rank || '-'}</TableCell>
+                  <TableCell>{score.teamRank || '-'}</TableCell>
                   <TableCell>{score.remark || '-'}</TableCell>
                   <TableCell>
                     <IconButton size="small" color="primary" onClick={() => handleOpenDialog(score)}>

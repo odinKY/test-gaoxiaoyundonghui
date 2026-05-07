@@ -71,6 +71,9 @@ const StudentDashboard = () => {
                 <Typography variant="body2" color="text.secondary">
                   学号: {user?.studentId || '-'}
                 </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  院系: {user?.deptName || '未分配'}
+                </Typography>
               </Box>
             </Box>
             <Divider sx={{ my: 2 }} />

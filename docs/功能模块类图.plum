@@ -1,0 +1,343 @@
+================================================================================
+                        功能模块类图
+================================================================================
+
+【说明】plum类图格式：
+- 类名用 <<类>> 标记
+- 属性格式：属性名: 类型
+- 方法格式：方法名(参数): 返回类型
+- + 表示public
+- - 表示private
+
+================================================================================
+
+【1. 用户认证模块 AuthModule】
+
++----------------------+
+|   <<Controller>>     |
+|  AuthController      |
++----------------------+
+| - authService        |
++----------------------+
+| + login(): Result    |
+| + register(): Result |
+| + logout(): Result   |
+| + getCurrentUser()    |
++----------------------+
+          |
+          | uses
+          ▼
++----------------------+
+|    <<Service>>       |
+|   AuthService        |
++----------------------+
+| - authenticationManager|
+| - userRepository     |
+| - jwtTokenProvider   |
+| - passwordEncoder    |
++----------------------+
+| + login(): JwtResp   |
+| + register(): UserDTO|
+| + getCurrentUser()   |
+| + logout()           |
++----------------------+
+          |
+          ▼
++----------------------+      +----------------------+
+|    <<Entity>>        |      |    <<DTO>>           |
+|       User           |      |  LoginRequest        |
++----------------------+      +----------------------+
+| - id: Integer        |      | - username: String  |
+| - username: String   |      | - password: String  |
+| - password: String   |      +----------------------+
+| - realName: String   |      |    <<DTO>>           |
+| - role: Role         |      | JwtAuthenticationResp|
+| - department         |      +----------------------+
++----------------------+      | - token: String      |
+                              | - username: String   |
++----------------------+      | - userId: Integer     |
+|    <<Entity>>        |      | - roleCode: String   |
+|       Role           |      +----------------------+
++----------------------+
+| - id: Integer        |
+| - roleName: String   |
+| - roleCode: String   |
++----------------------+
+
+================================================================================
+
+【2. 运动会管理模块 SportsMeetModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+| SportsMeetController |──────▶|  SportsMeetService  |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - sportsMeetRepo    |
+| + getById(): Result   |       +----------------------+
+| + create(): Result    |       | + findAll()         |
+| + update(): Result    |       | + findById()       |
+| + delete(): Result   |       | + save()            |
+| + setCurrent(): Result|       | + delete()          |
++----------------------+       +----------------------+
+                                        |
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |     SportsMeet       |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - meetName: String   |
+                              | - meetNumber: String |
+                              | - startDate: Date    |
+                              | - endDate: Date      |
+                              | - isCurrent: Boolean  |
+                              | - location: String   |
+                              | - status: Integer    |
+                              +----------------------+
+                                        │
+                                        │ 1:n
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |     SportItem        |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - itemName: String   |
+                              | - itemType: Integer  |
+                              | - sportsMeet: SM     |
+                              +----------------------+
+
+================================================================================
+
+【3. 项目管理模块 SportItemModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+| SportItemController  |──────▶|  SportItemService   |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - sportItemRepo     |
+| + getByMeetId(): Result|      +----------------------+
+| + getById(): Result   |       | + findAll()         |
+| + create(): Result    |       | + findByMeetId()    |
+| + update(): Result    |       | + save()            |
+| + delete(): Result   |       +----------------------+
++----------------------+                |
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |      SportItem       |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - itemName: String   |
+                              | - itemCode: String   |
+                              | - itemType: Integer  |
+                              | - genderLimit: Integer|
+                              | - maxParticipants    |
+                              | - hasPreliminary     |
+                              | - hasFinal: Boolean  |
+                              | - scoringRule: String|
+                              | - sportsMeet: SM     |
+                              +----------------------+
+
+================================================================================
+
+【4. 报名管理模块 EnrollmentModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+| EnrollmentController |──────▶|EnrollmentService    |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - enrollmentRepo    |
+| + getMyEnrollments() |       | - userRepo          |
+| + getByItemId(): Result|     | - sportItemRepo     |
+| + enroll(): Result   |       +----------------------+
+| + audit(): Result    |       | + findAll()         |
+| + cancel(): Result   |       | + findByUser()      |
++----------------------+       | + findByItem()      |
+                               | + save()            |
+                               | + audit()           |
+                               +----------------------+
+                                        │
+                                        ▼
++----------------------+      +----------------------+
+|    <<Entity>>        |      |    <<Entity>>        |
+|     Enrollment        |◀─────|     SportItem        |
++----------------------+  n:1 +----------------------+
+| - id: Integer        |      | - id: Integer        |
+| - student: User      |      | - itemName: String   |
+| - item: SportItem    |      +----------------------+
+| - team: Team         |              │
+| - enrollTime: DateTime|             │ 1:n
+| - auditStatus: Integer|             ▼
+| - competitionNumber  |      +----------------------+
++----------------------+      |    <<Entity>>        |
+                               |       Score          |
+                               +----------------------+
+                               | - id: Integer        |
+                               | - enrollment: Enroll |
+                               | - scoreValue: Decimal|
+                               | - rank: Integer      |
+                               | - stage: Integer     |
+                               +----------------------+
+
+================================================================================
+
+【5. 成绩管理模块 ScoreModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+|   ScoreController    |──────▶|   ScoreService      |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - scoreRepo         |
+| + getMyScores(): Result|     | - enrollmentRepo    |
+| + getByItemStage():  |       +----------------------+
+| + input(): Result    |       | + findAll()          |
+| + update(): Result   |       | + save()             |
+| + delete(): Result   |       | + calculateRanking()|
+| + calculateRanking() |       +----------------------+
++----------------------+                |
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |       Score           |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - enrollment: Enroll  |
+                              | - item: SportItem     |
+                              | - scoreValue: Decimal|
+                              | - scoreText: String  |
+                              | - rank: Integer      |
+                              | - stage: Integer     |
+                              | - referee: User      |
+                              | - verifyStatus       |
+                              +----------------------+
+
+================================================================================
+
+【6. 队伍管理模块 TeamModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+|   TeamController      |──────▶|   TeamService       |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - teamRepo          |
+| + getById(): Result   |       +----------------------+
+| + create(): Result    |       | + findAll()         |
+| + update(): Result    |       | + findById()        |
+| + delete(): Result   |       | + save()            |
++----------------------+       | + delete()          |
+                               +----------------------+
+                                        │
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |       Team            |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - teamName: String   |
+                              | - teamCode: String   |
+                              | - sportItem: Item    |
+                              | - captainId: Integer |
+                              | - memberCount: Integer|
+                              | - status: Integer    |
+                              +----------------------+
+
+================================================================================
+
+【7. 用户管理模块 UserModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+|   UserController      |──────▶|   UserService       |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - userRepo          |
+| + getById(): Result   |       | - roleRepo          |
+| + create(): Result    |       | - deptRepo          |
+| + update(): Result   |       | - passwordEncoder   |
+| + delete(): Result   |       +----------------------+
+| + search(): Result   |       | + findAll()          |
+| + updateProfile()    |       | + findById()         |
+| + changePassword()   |       | + save()            |
+| + resetPassword()    |       | + delete()          |
++----------------------+       | + search()           |
+                               | + updateProfile()    |
+                               +----------------------+
+                                        │
+           ┌─────────────────────────────┴─────────────────────────────┐
+           │                                                             │
+           ▼                                                             ▼
++----------------------+                              +----------------------+
+|    <<Entity>>        |                              |    <<Entity>>        |
+|       User           |                              |       Role           |
++----------------------+                              +----------------------+
+| - id: Integer        |         n:1                  | - id: Integer        |
+| - username: String   |◀─────────────────────────────| - roleName: String   |
+| - password: String  |                              | - roleCode: String   |
+| - realName: String   |                              +----------------------+
+| - gender: Integer    |                              |    <<Entity>>        |
+| - phone: String      |                              |    Department        |
+| - email: String      |                              +----------------------+
+| - role: Role         |                              | - id: Integer        |
+| - dept: Department  |                              | - deptCode: String   |
+| - studentId: String |                              | - deptName: String   |
++----------------------+                              +----------------------+
+
+================================================================================
+
+【8. 公告管理模块 AnnouncementModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+|AnnouncementController|──────▶|AnnouncementService  |
++----------------------+       +----------------------+
+| + getAll(): Result    |       | - announcementRepo  |
+| + getPublished(): Result|    +----------------------+
+| + getById(): Result   |       | + findAll()         |
+| + publish(): Result   |       | + findPublished()   |
+| + update(): Result   |       | + save()            |
+| + delete(): Result   |       | + delete()          |
++----------------------+       +----------------------+
+                                        |
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |    Announcement      |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - title: String      |
+                              | - content: String    |
+                              | - publisher: User    |
+                              | - publishTime: Date  |
+                              | - isTop: Boolean     |
+                              | - isImportant: Boolean|
+                              | - viewCount: Integer |
+                              | - status: Integer    |
+                              +----------------------+
+
+================================================================================
+
+【9. 裁判分配模块 RefereeSportsMeetModule】
+
++----------------------+       +----------------------+
+|   <<Controller>>     |       |    <<Service>>       |
+|RefereeSportsMeetCtrl |──────▶|RefereeSportsMeetSvc |
++----------------------+       +----------------------+
+| + assign(): Result    |       | - refereeSportsMeetR|
+| + remove(): Result   |       +----------------------+
+| + getByRefereeId()   |       | + assign()          |
++----------------------+       | + remove()          |
+                               | + getByReferee()    |
+                               +----------------------+
+                                        |
+                                        ▼
+                              +----------------------+
+                              |    <<Entity>>        |
+                              |  RefereeSportsMeet   |
+                              +----------------------+
+                              | - id: Integer        |
+                              | - userId: Integer    |
+                              | - sportsMeetId: Int  |
+                              | - assignTime: Date   |
+                              +----------------------+
+
+================================================================================

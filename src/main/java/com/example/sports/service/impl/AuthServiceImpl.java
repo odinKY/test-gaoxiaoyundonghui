@@ -40,6 +40,9 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UserServiceImpl userServiceImpl;
+
     @Override
     public JwtAuthenticationResponse login(LoginRequest request) {
         // 验证用户名密码
@@ -78,6 +81,10 @@ public class AuthServiceImpl implements AuthService {
         response.setStudentId(user.getStudentId());
         response.setEmail(user.getEmail());
         response.setPhone(user.getPhone());
+        if (user.getDepartment() != null) {
+            response.setDeptId(user.getDepartment().getId());
+            response.setDeptName(user.getDepartment().getDeptName());
+        }
         return response;
     }
 
@@ -113,55 +120,22 @@ public class AuthServiceImpl implements AuthService {
         User savedUser = userRepository.save(user);
 
         // 转换为 DTO
-        return convertToDTO(savedUser);
+        return userServiceImpl.convertToDTO(savedUser);
     }
 
     @Override
     public UserDTO getCurrentUser() {
-        // 从安全上下文获取当前用户名
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
 
-        // 查询用户
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("用户不存在"));
 
-        return convertToDTO(user);
+        return userServiceImpl.convertToDTO(user);
     }
 
     @Override
     public void logout() {
-        // 清除安全上下文
         SecurityContextHolder.clearContext();
-    }
-
-    /**
-     * 将 User 实体转换为 UserDTO
-     */
-    private UserDTO convertToDTO(User user) {
-        UserDTO dto = new UserDTO();
-        dto.setId(user.getId());
-        dto.setUsername(user.getUsername());
-        dto.setRealName(user.getRealName());
-        dto.setGender(user.getGender());
-        dto.setPhone(user.getPhone());
-        dto.setEmail(user.getEmail());
-        dto.setStudentId(user.getStudentId());
-        dto.setStatus(user.getStatus());
-        dto.setCreateTime(user.getCreateTime());
-        dto.setUpdateTime(user.getUpdateTime());
-
-        if (user.getRole() != null) {
-            dto.setRoleId(user.getRole().getId());
-            dto.setRoleName(user.getRole().getRoleName());
-            dto.setRoleCode(user.getRole().getRoleCode());
-        }
-
-        if (user.getDepartment() != null) {
-            dto.setDeptId(user.getDepartment().getId());
-            dto.setDeptName(user.getDepartment().getDeptName());
-        }
-
-        return dto;
     }
 }

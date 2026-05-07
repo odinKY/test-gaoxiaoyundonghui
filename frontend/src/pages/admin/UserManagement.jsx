@@ -49,11 +49,15 @@ const UserManagement = () => {
     phone: '',
     gender: 1,
     roleId: 1,
+    deptId: '',
     status: 1,
   });
 
+  const [departments, setDepartments] = useState([]);
+
   useEffect(() => {
     loadUsers();
+    loadDepartments();
   }, []);
 
   const loadUsers = async () => {
@@ -66,6 +70,15 @@ const UserManagement = () => {
       }
     } catch (err) {
       setError('加载用户列表失败');
+    }
+  };
+
+  const loadDepartments = async () => {
+    try {
+      const result = await api.get('/departments');
+      setDepartments(result.data || []);
+    } catch (err) {
+      // 静默处理
     }
   };
 
@@ -89,6 +102,7 @@ const UserManagement = () => {
         phone: user.phone || '',
         gender: user.gender || 1,
         roleId: user.roleId || 1,
+        deptId: user.deptId || '',
         status: user.status || 1,
       });
     } else {
@@ -101,6 +115,7 @@ const UserManagement = () => {
         phone: '',
         gender: 1,
         roleId: 1,
+        deptId: '',
         status: 1,
       });
     }
@@ -208,6 +223,7 @@ const UserManagement = () => {
                 <TableCell>用户名</TableCell>
                 <TableCell>真实姓名</TableCell>
                 <TableCell>角色</TableCell>
+                <TableCell>院系</TableCell>
                 <TableCell>邮箱</TableCell>
                 <TableCell>手机号</TableCell>
                 <TableCell>状态</TableCell>
@@ -229,6 +245,7 @@ const UserManagement = () => {
                         size="small"
                       />
                     </TableCell>
+                    <TableCell>{user.deptName || '-'}</TableCell>
                     <TableCell>{user.email || '-'}</TableCell>
                     <TableCell>{user.phone || '-'}</TableCell>
                     <TableCell>
@@ -337,6 +354,19 @@ const UserManagement = () => {
                   <MenuItem value={1}>管理员</MenuItem>
                   <MenuItem value={2}>学生</MenuItem>
                   <MenuItem value={3}>裁判员</MenuItem>
+                </Select>
+              </FormControl>
+              <FormControl fullWidth>
+                <InputLabel>院系</InputLabel>
+                <Select
+                  value={formData.deptId || ''}
+                  label="院系"
+                  onChange={(e) => setFormData({ ...formData, deptId: e.target.value })}
+                >
+                  <MenuItem value="">无</MenuItem>
+                  {departments.map((dept) => (
+                    <MenuItem key={dept.id} value={dept.id}>{dept.deptName}</MenuItem>
+                  ))}
                 </Select>
               </FormControl>
               <FormControl fullWidth>

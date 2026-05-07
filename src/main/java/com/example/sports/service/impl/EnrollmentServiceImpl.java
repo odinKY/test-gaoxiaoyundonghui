@@ -102,6 +102,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             if (!team.getSportItem().getId().equals(itemId)) {
                 throw new RuntimeException("队伍不属于该项目");
             }
+            if (item.getTeamSize() != null && item.getTeamSize() > 0) {
+                long teamMemberCount = enrollmentRepository.findByTeamId(teamId).stream()
+                        .filter(e -> e.getStatus() != null && e.getStatus() == 1)
+                        .count();
+                if (teamMemberCount >= item.getTeamSize()) {
+                    throw new RuntimeException("该队伍人数已达上限(" + item.getTeamSize() + "人)");
+                }
+            }
             enrollment.setTeam(team);
         }
 

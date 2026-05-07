@@ -16,6 +16,8 @@ public class JwtAuthenticationResponse {
     private String studentId;
     private String email;
     private String phone;
+    private Integer deptId;
+    private String deptName;
 
     public JwtAuthenticationResponse(String token, String username, Integer userId, String roleCode, String roleName) {
         this.token = token;

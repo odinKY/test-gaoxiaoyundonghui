@@ -73,11 +73,14 @@ const Layout = ({ children }) => {
         { text: '裁判管理', icon: <SecurityIcon />, path: '/admin/referees' },
         { text: '成绩管理', icon: <SportsScore />, path: '/admin/scores' },
         { text: '公告管理', icon: <Announcement />, path: '/admin/announcements' },
+        { text: '院系管理', icon: <People />, path: '/admin/departments' },
+        { text: '队伍管理', icon: <SportsScore />, path: '/admin/teams' },
       ];
     } else if (isReferee) {
       return [
         { text: '控制台', icon: <Dashboard />, path: '/referee/dashboard' },
         { text: '成绩录入', icon: <SportsScore />, path: '/referee/scores' },
+        { text: '队伍管理', icon: <SportsScore />, path: '/admin/teams' },
       ];
     } else if (isStudent) {
       return [

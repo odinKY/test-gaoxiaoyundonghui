@@ -14,6 +14,8 @@ import EnrollmentManagement from './pages/admin/EnrollmentManagement';
 import ScoreManagement from './pages/admin/ScoreManagement';
 import AnnouncementManagement from './pages/admin/AnnouncementManagement';
 import RefereeManagement from './pages/admin/RefereeManagement';
+import DepartmentManagement from './pages/admin/DepartmentManagement';
+import TeamManagement from './pages/admin/TeamManagement';
 import RefereeDashboard from './pages/referee/Dashboard';
 import RefereeScoreEntry from './pages/referee/ScoreEntry';
 import StudentDashboard from './pages/student/Dashboard';
@@ -95,6 +97,22 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
                 <AnnouncementManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/departments"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                <DepartmentManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/teams"
+            element={
+              <ProtectedRoute allowedRoles={['ROLE_ADMIN', 'ROLE_REFEREE']}>
+                <TeamManagement />
               </ProtectedRoute>
             }
           />

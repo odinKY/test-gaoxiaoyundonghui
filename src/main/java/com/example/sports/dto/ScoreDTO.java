@@ -23,9 +23,11 @@ public class ScoreDTO {
     private BigDecimal scoreValue;
     private String scoreText;
     private Integer rank;
+    private Integer teamRank;
     private Integer stage;
     private Integer groupNum;
     private Integer refereeId;
     private String verifyStatus;
     private String remark;
+    private Integer itemType;
 }

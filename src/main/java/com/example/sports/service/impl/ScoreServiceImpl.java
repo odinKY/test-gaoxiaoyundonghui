@@ -11,8 +11,6 @@ import com.example.sports.repository.SportItemRepository;
 import com.example.sports.repository.UserRepository;
 import com.example.sports.service.ScoreService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -130,7 +128,21 @@ public class ScoreServiceImpl implements ScoreService {
         }
 
         if (scoreRepository.existsByEnrollmentIdAndStage(enrollment.getId(), stage)) {
-            throw new RuntimeException("该报名在该阶段已有成绩，不能重复录入");
+            Score existingScore = scoreRepository.findByEnrollmentIdAndStage(enrollment.getId(), stage).get(0);
+            existingScore.setScoreValue(scoreDTO.getScoreValue());
+            if (scoreDTO.getScoreText() != null) {
+                existingScore.setScoreText(scoreDTO.getScoreText());
+            }
+            if (scoreDTO.getRemark() != null) {
+                existingScore.setRemark(scoreDTO.getRemark());
+            }
+            existingScore.setVerifyStatus(2);
+            Score updated = scoreRepository.save(existingScore);
+            if (updated.getSportItem() != null) {
+                calculateRanking(updated.getSportItem().getId(), updated.getStage());
+                calculateTeamRanking(updated.getSportItem().getId(), updated.getStage());
+            }
+            return convertToDTO(updated);
         }
 
         SportItem item = enrollment.getSportItem();
@@ -170,6 +182,7 @@ public class ScoreServiceImpl implements ScoreService {
 
         Score saved = scoreRepository.save(score);
         calculateRanking(item.getId(), stage);
+        calculateTeamRanking(item.getId(), stage);
         return convertToDTO(saved);
     }
 
@@ -194,6 +207,7 @@ public class ScoreServiceImpl implements ScoreService {
         
         if (updated.getSportItem() != null) {
             calculateRanking(updated.getSportItem().getId(), updated.getStage());
+            calculateTeamRanking(updated.getSportItem().getId(), updated.getStage());
         }
         
         return convertToDTO(updated);
@@ -255,27 +269,68 @@ public class ScoreServiceImpl implements ScoreService {
     }
 
     @Override
-    public List<ScoreDTO> getStudentScores() {
-        // 从当前登录用户获取学生信息
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new RuntimeException("用户未登录或登录状态异常");
+    public void calculateTeamRanking(Integer itemId, Integer stage) {
+        SportItem item = sportItemRepository.findById(itemId).orElse(null);
+        if (item == null || item.getItemType() != 2) {
+            return;
         }
-        
-        // 获取用户名
-        String username = authentication.getName();
-        
-        // 根据用户名查询用户实体
-        User currentUser = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("用户不存在"));
-        
-        // 直接使用学生ID查询成绩（使用带关联信息的查询方法）
-        List<Score> scores = scoreRepository.findWithDetailsByStudentId(currentUser.getId());
-        
-        // 转换为DTO
-        return scores.stream()
-                .map(this::convertToDTO)
+
+        List<Score> scores = scoreRepository.findBySportItemIdAndStage(itemId, stage);
+        scores = scores.stream()
+                .filter(s -> s.getScoreValue() != null && s.getEnrollment() != null
+                        && s.getEnrollment().getTeam() != null)
                 .collect(Collectors.toList());
+
+        if (scores.isEmpty()) {
+            return;
+        }
+
+        boolean ascending = "ASC".equalsIgnoreCase(item.getSortDirection());
+
+        java.util.Map<Integer, java.math.BigDecimal> teamScores = new java.util.HashMap<>();
+        for (Score s : scores) {
+            Integer teamId = s.getEnrollment().getTeam().getId();
+            teamScores.merge(teamId, s.getScoreValue(),
+                    ascending ? java.math.BigDecimal::min : java.math.BigDecimal::add);
+        }
+
+        java.util.Map<Integer, Integer> teamIds = new java.util.HashMap<>();
+        for (Score s : scores) {
+            Integer tid = s.getEnrollment().getTeam().getId();
+            teamIds.put(tid, tid);
+        }
+
+        List<Integer> sortedTeams = new ArrayList<>(teamIds.keySet());
+        sortedTeams.sort((a, b) -> {
+            java.math.BigDecimal sa = teamScores.getOrDefault(a, java.math.BigDecimal.ZERO);
+            java.math.BigDecimal sb = teamScores.getOrDefault(b, java.math.BigDecimal.ZERO);
+            int cmp = sa.compareTo(sb);
+            return ascending ? cmp : -cmp;
+        });
+
+        int teamRank = 1;
+        int skipCount = 0;
+        java.util.Map<Integer, Integer> rankMap = new java.util.HashMap<>();
+        for (int i = 0; i < sortedTeams.size(); i++) {
+            Integer tid = sortedTeams.get(i);
+            if (i > 0) {
+                java.math.BigDecimal prevScore = teamScores.get(sortedTeams.get(i - 1));
+                java.math.BigDecimal currScore = teamScores.get(tid);
+                if (currScore.compareTo(prevScore) != 0) {
+                    teamRank = teamRank + 1 + skipCount;
+                    skipCount = 0;
+                } else {
+                    skipCount++;
+                }
+            }
+            rankMap.put(tid, teamRank);
+        }
+
+        for (Score s : scores) {
+            s.setTeamRank(rankMap.get(s.getEnrollment().getTeam().getId()));
+        }
+
+        scoreRepository.saveAll(scores);
     }
 
     @Override
@@ -294,6 +349,7 @@ public class ScoreServiceImpl implements ScoreService {
         dto.setScoreValue(score.getScoreValue());
         dto.setScoreText(score.getScoreText());
         dto.setRank(score.getRank());
+        dto.setTeamRank(score.getTeamRank());
         dto.setStage(score.getStage());
         dto.setGroupNum(score.getGroupNum());
         dto.setVerifyStatus(String.valueOf(score.getVerifyStatus()));
@@ -318,6 +374,7 @@ public class ScoreServiceImpl implements ScoreService {
         if (score.getSportItem() != null) {
             dto.setItemId(score.getSportItem().getId());
             dto.setItemName(score.getSportItem().getItemName());
+            dto.setItemType(score.getSportItem().getItemType());
             if (score.getSportItem().getSportsMeet() != null) {
                 dto.setSportsMeetId(score.getSportItem().getSportsMeet().getId());
                 dto.setSportsMeetName(score.getSportItem().getSportsMeet().getMeetName());

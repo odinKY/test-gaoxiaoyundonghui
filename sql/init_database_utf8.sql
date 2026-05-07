@@ -184,9 +184,9 @@ CREATE TABLE `permission` (
 
 -- Insert default roles
 INSERT INTO `role` (`role_name`, `role_code`, `description`, `permissions`) VALUES
-('Administrator', 'admin', 'System administrator with all permissions', '["*"]'),
-('Student', 'student', 'Regular student user', '["enrollment:create", "score:view", "announcement:view"]'),
-('Referee', 'referee', 'Responsible for score entry', '["score:create", "score:update", "enrollment:view"]');
+('Administrator', 'ROLE_ADMIN', 'System administrator with all permissions', '["*"]'),
+('Student', 'ROLE_STUDENT', 'Regular student user', '["enrollment:create", "score:view", "announcement:view"]'),
+('Referee', 'ROLE_REFEREE', 'Responsible for score entry', '["score:create", "score:update", "enrollment:view"]');
 
 -- Insert default departments
 INSERT INTO `department` (`dept_code`, `dept_name`, `description`) VALUES
@@ -198,7 +198,7 @@ INSERT INTO `department` (`dept_code`, `dept_name`, `description`) VALUES
 
 -- Insert default admin account (password: admin123)
 INSERT INTO `user` (`username`, `password`, `real_name`, `role_id`, `status`) VALUES
-('admin', 'admin123', 'System Administrator', 1, 1);
+('admin', '$2a$10$ScOZJt.yKcoBjnpf.E5KfOk3sPs4XE5j7C9HlN9tFhMGqUSyYNQg2', 'System Administrator', 1, 1);
 
 -- Insert default sports meet
 INSERT INTO `sports_meet` (`meet_name`, `meet_number`, `is_current`, `status`) VALUES

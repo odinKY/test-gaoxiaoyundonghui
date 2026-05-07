@@ -141,24 +141,10 @@ public class ScoreController {
         }
 
         scoreService.calculateRanking(itemId, stage);
+        scoreService.calculateTeamRanking(itemId, stage);
         return Result.success("排名计算成功", null);
     }
 
-    /**
-     * 获取当前学生的成绩列表
-     */
-    @GetMapping("/student")
-    @PreAuthorize("hasRole('STUDENT')")
-    public Result<List<ScoreDTO>> getStudentScores() {
-        User currentUser = getCurrentUser();
-        // 已修复：只返回当前用户的成绩
-        List<ScoreDTO> scores = scoreService.getMyScores(currentUser.getId());
-        return Result.success(scores);
-    }
-
-    /**
-     * 删除成绩（管理员或具有权限的裁判员）
-     */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'REFEREE')")
     public Result<Void> deleteScore(@PathVariable Integer id) {
